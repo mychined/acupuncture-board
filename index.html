@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中醫診所｜針灸床即時動態看板</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            clinic: {
+              DEFAULT: '#125B73',
+              dark: '#0d4456',
+              light: '#e0f2fe',
+              accent: '#0891b2'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* 確保數字寬度固定，倒數計時不跳動 */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 時間到（待取針）的紅色脈動警示動畫 */
+    @keyframes overtimePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+        border-color: #dc2626;
+      }
+      50% {
+        box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+        border-color: #ef4444;
+      }
+    }
+    .card-overtime {
+      animation: overtimePulse 1.6s infinite;
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+    }
+
+    /* 等候中暖黃色柔和呼吸效果 */
+    .card-waiting {
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    }
+
+    /* 留針中深藍綠色主題 */
+    .card-needling {
+      background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 頂部狀態總覽列 ==================== -->
+  <header class="bg-[#0e4a5e] text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- 左側：標題與連線狀態 -->
+        <div class="flex items-center justify-between lg:justify-start gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center border border-white/20 shrink-0">
+              <!-- 針灸圖示 SVG -->
+              <svg class="w-6 h-6 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg sm:text-xl font-bold tracking-wide leading-tight">針灸床即時動態看板</h1>
+              <div class="flex items-center gap-2 text-xs text-cyan-100/90 mt-0.5">
+                <span id="sync-dot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+                <span id="sync-text">連線同步中...</span>
+                <span class="opacity-50">|</span>
+                <span id="live-clock" class="tabular-nums font-mono font-semibold">--:--:--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 中間：即時床位數量統計 -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3">
+          <div class="bg-white/10 rounded-xl px-3 py-1.5 text-center border border-white/15">
+            <div class="text-[11px] text-slate-200">空床</div>
+            <div id="stat-idle" class="text-lg sm:text-xl font-extrabold tabular-nums">0</div>
+          </div>
+          <div class="bg-amber-500/20 rounded-xl px-3 py-1.5 text-center border border-amber-400/40">
+            <div class="text-[11px] text-amber-200">等候中</div>
+            <div id="stat-waiting" class="text-lg sm:text-xl font-extrabold text-amber-300 tabular-nums">0</div>
+          </div>
+          <div class="bg-cyan-500/20 rounded-xl px-3 py-1.5 text-center border border-cyan-300/40">
+            <div class="text-[11px] text-cyan-100">留針中</div>
+            <div id="stat-needling" class="text-lg sm:text-xl font-extrabold text-cyan-200 tabular-nums">0</div>
+          </div>
+          <div class="bg-red-500/30 rounded-xl px-3 py-1.5 text-center border border-red-400/60">
+            <div class="text-[11px] text-red-100">待取針</div>
+            <div id="stat-overtime" class="text-lg sm:text-xl font-extrabold text-red-200 tabular-nums">0</div>
+          </div>
+        </div>
+
+        <!-- 右側：功能控制按鈕 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-sound-toggle" type="button"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 transition active:scale-95">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-label">語音開啟</span>
+          </button>
+          <button id="btn-test-sound" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-white transition active:scale-95">
+            測試音效
+          </button>
+          <button id="btn-manage-beds" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 text-white transition active:scale-95">
+            ⚙️ 編輯床位
+          </button>
+          <button id="btn-clear-all" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-red-500/25 hover:bg-red-500/40 border border-red-400/40 text-red-100 transition active:scale-95">
+            全部清床
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主看板區域（標準 3×2 六宮格配置） ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <section aria-label="針灸床六宮格動態看板">
+      <div id="board-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-5 items-stretch">
+        <!-- 由 JS 動態渲染（預設第一排：床2、床3、床5；第二排：坐1、坐2、床1） -->
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== Toast 通知訊息 ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== 自訂確認視窗 Modal（取代 confirm） ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900 mb-2">確認操作</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel" type="button"
+          class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          取消
+        </button>
+        <button id="confirm-ok" type="button"
+          class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition shadow-sm">
+          確認執行
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 編輯床位管理 Modal ==================== -->
+  <div id="manage-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">床位與坐位管理</h3>
+          <p class="text-xs text-slate-500 mt-0.5">可修改名稱、新增或刪除床位，變更將即時同步至所有裝置</p>
+        </div>
+        <button id="manage-close" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <!-- 新增床位表單 -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div class="text-sm font-bold text-slate-700 mb-3">＋ 新增床位 / 坐位</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="new-bed-name" type="text" placeholder="名稱（例如：床6、坐3）"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-clinic" />
+            <select id="new-bed-type"
+              class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-clinic">
+              <option value="bed">針灸床（床位）</option>
+              <option value="seat">治療椅（坐位）</option>
+            </select>
+            <button id="btn-add-bed" type="button"
+              class="px-4 py-2 rounded-xl bg-clinic hover:bg-clinic-dark text-white text-sm font-semibold transition">
+              新增
+            </button>
+          </div>
+        </div>
+
+        <!-- 現有床位列表 -->
+        <div>
+          <div class="text-sm font-bold text-slate-700 mb-2">現有床位列表</div>
+          <div id="manage-bed-list" class="space-y-2">
+            <!-- 由 JS 動態渲染 -->
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-between items-center">
+        <button id="btn-reset-default-beds" type="button"
+          class="text-xs font-semibold text-slate-500 hover:text-clinic underline">
+          恢復預設 6 宮格配置
+        </button>
+        <button id="manage-done" type="button"
+          class="px-5 py-2 rounded-xl bg-clinic hover:bg-clinic-dark text-white text-sm font-semibold transition">
+          完成
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 應用程式邏輯與 Firebase 同步 ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== 常數與預設配置 ====================
+    const PRESET_MINUTES = [5, 10, 15, 20];
+
+    // 5 個快速輔助標記（含圖示與亮起專屬色碼）
+    const CLINICAL_TAGS = [
+      { key: '照燈', icon: '☀️', activeClass: 'bg-orange-500 text-white border-orange-500 shadow-sm' },
+      { key: '電針', icon: '⚡', activeClass: 'bg-amber-500 text-white border-amber-500 shadow-sm' },
+      { key: '敷貼', icon: '🩹', activeClass: 'bg-emerald-600 text-white border-emerald-600 shadow-sm' },
+      { key: '美顏', icon: '✨', activeClass: 'bg-fuchsia-600 text-white border-fuchsia-600 shadow-sm' },
+      { key: '拔罐', icon: '🔴', activeClass: 'bg-rose-600 text-white border-rose-600 shadow-sm' }
+    ];
+
+    // 標準 6 宮格固定排列順序：第一排 床2、床3、床5；第二排 坐1、坐2、床1
+    const DEFAULT_BEDS = [
+      { id: 'bed-2', name: '床2', type: 'bed', order: 1 },
+      { id: 'bed-3', name: '床3', type: 'bed', order: 2 },
+      { id: 'bed-5', name: '床5', type: 'bed', order: 3 },
+      { id: 'seat-1', name: '坐1', type: 'seat', order: 4 },
+      { id: 'seat-2', name: '坐2', type: 'seat', order: 5 },
+      { id: 'bed-1', name: '床1', type: 'bed', order: 6 }
+    ];
+
+    const DEFAULT_ORDER_BY_ID = {
+      'bed-2': 1,
+      'bed-3': 2,
+      'bed-5': 3,
+      'seat-1': 4,
+      'seat-2': 5,
+      'bed-1': 6
+    };
+
+    const DEFAULT_ORDER_BY_NAME = {
+      '床2': 1,
+      '床3': 2,
+      '床5': 3,
+      '坐1': 4,
+      '坐2': 5,
+      '床1': 6
+    };
+
+    function getBedSortOrder(bed) {
+      if (DEFAULT_ORDER_BY_ID[bed.id] !== undefined) return DEFAULT_ORDER_BY_ID[bed.id];
+      if (DEFAULT_ORDER_BY_NAME[bed.name] !== undefined) return DEFAULT_ORDER_BY_NAME[bed.name];
+      return typeof bed.order === 'number' ? bed.order : 99;
+    }
+
+    function createEmptyBedState(meta) {
+      return {
+        ...meta,
+        status: 'idle', // 'idle' | 'waiting' | 'needling'
+        waitStartTime: null,
+        waitedSeconds: 0,
+        needleStartTime: null,
+        targetMinutes: 15,
+        tags: [],
+        note: ''
+      };
+    }
+
+    // ==================== 全域狀態 ====================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudMode = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'tcm-acupuncture-board';
+
+    let bedsMap = new Map(); // id -> bedData
+    let soundEnabled = true;
+    let announcedOvertimeIds = new Set(); // 避免同一床位每秒重複播報
+    let noteDebounceTimers = new Map();
+
+    // ==================== 語音播報與 Web Audio 提示音 ====================
+    let audioCtx = null;
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notes = [587.33, 880]; // D5 -> A5 清脆醫療提示音
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.18 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.48);
+        });
+      } catch (e) {
+        console.warn('音效播放受限:', e);
+      }
+    }
+
+    function speakText(text) {
+      if (!soundEnabled) return;
+      playChime();
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-TW';
+          utter.rate = 0.98;
+          utter.pitch = 1.05;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {
+        console.warn('語音播報失敗:', e);
+      }
+    }
+
+    // ==================== Toast 與自訂確認視窗 ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-700 text-white',
+        warning: 'bg-amber-600 text-white',
+        error: 'bg-red-600 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+      cancelBtn.onclick = cleanup;
+    }
+
+    // ==================== 時間格式化工具 ====================
+    function formatMMSS(totalSeconds) {
+      const safeSec = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(safeSec / 60);
+      const s = safeSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getBedTiming(bed, nowMs = Date.now()) {
+      if (bed.status === 'waiting' && bed.waitStartTime) {
+        const waitedSec = Math.max(0, Math.floor((nowMs - bed.waitStartTime) / 1000));
+        return { waitedSec, needledSec: 0, remainingSec: 0, overtimeSec: 0, isOvertime: false, progress: 0 };
+      }
+      if (bed.status === 'needling' && bed.needleStartTime) {
+        const needledSec = Math.max(0, Math.floor((nowMs - bed.needleStartTime) / 1000));
+        const targetSec = (bed.targetMinutes || 15) * 60;
+        const diff = targetSec - needledSec;
+        const isOvertime = diff <= 0;
+        const remainingSec = isOvertime ? 0 : diff;
+        const overtimeSec = isOvertime ? Math.abs(diff) : 0;
+        const progress = Math.min(100, Math.max(0, (needledSec / targetSec) * 100));
+        return {
+          waitedSec: bed.waitedSeconds || 0,
+          needledSec,
+          remainingSec,
+          overtimeSec,
+          isOvertime,
+          progress
+        };
+      }
+      return { waitedSec: 0, needledSec: 0, remainingSec: 0, overtimeSec: 0, isOvertime: false, progress: 0 };
+    }
+
+    // ==================== 資料讀寫層（Firebase 同步 / 單機降級） ====================
+    function getBedsCollectionRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'acupuncture_beds');
+    }
+
+    function getBedDocRef(bedId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'acupuncture_beds', bedId);
+    }
+
+    async function saveBed(bedId, partialData) {
+      const existing = bedsMap.get(bedId);
+      if (!existing) return;
+      const updated = { ...existing, ...partialData };
+
+      // 樂觀更新本地狀態，確保操作零延遲
+      bedsMap.set(bedId, updated);
+      if (updated.status !== 'needling') {
+        announcedOvertimeIds.delete(bedId);
+      }
+      renderAllBoards();
+
+      if (isCloudMode && currentUser) {
+        try {
+          await updateDoc(getBedDocRef(bedId), partialData);
+        } catch (err) {
+          console.error('更新床位失敗:', err);
+          showToast('同步更新失敗，請檢查網路', 'error');
+        }
+      }
+    }
+
+    async function createBedDoc(bedData) {
+      bedsMap.set(bedData.id, bedData);
+      renderAllBoards();
+      renderManageModalList();
+
+      if (isCloudMode && currentUser) {
+        try {
+          await setDoc(getBedDocRef(bedData.id), bedData);
+        } catch (err) {
+          console.error('新增床位失敗:', err);
+          showToast('新增床位同步失敗', 'error');
+        }
+      }
+    }
+
+    async function removeBedDoc(bedId) {
+      bedsMap.delete(bedId);
+      announcedOvertimeIds.delete(bedId);
+      renderAllBoards();
+      renderManageModalList();
+
+      if (isCloudMode && currentUser) {
+        try {
+          await deleteDoc(getBedDocRef(bedId));
+        } catch (err) {
+          console.error('刪除床位失敗:', err);
+          showToast('刪除床位同步失敗', 'error');
+        }
+      }
+    }
+
+    // ==================== 狀態轉換操作 ====================
+    function startWaiting(bedId) {
+      saveBed(bedId, {
+        status: 'waiting',
+        waitStartTime: Date.now(),
+        waitedSeconds: 0,
+        needleStartTime: null
+      });
+    }
+
+    function startNeedling(bedId, minutes) {
+      const bed = bedsMap.get(bedId);
+      if (!bed) return;
+      const now = Date.now();
+
+      // 若已在留針中，則直接切換預計留針時間
+      if (bed.status === 'needling') {
+        announcedOvertimeIds.delete(bedId);
+        saveBed(bedId, { targetMinutes: minutes });
+        showToast(`${bed.name} 預計留針時間已調整為 ${minutes} 分鐘`, 'info');
+        return;
+      }
+
+      // 若從等候中轉留針，記錄已等候秒數
+      let waitedSeconds = 0;
+      if (bed.status === 'waiting' && bed.waitStartTime) {
+        waitedSeconds = Math.max(0, Math.floor((now - bed.waitStartTime) / 1000));
+      }
+
+      announcedOvertimeIds.delete(bedId);
+      saveBed(bedId, {
+        status: 'needling',
+        waitedSeconds,
+        waitStartTime: null,
+        needleStartTime: now,
+        targetMinutes: minutes
+      });
+    }
+
+    function addFiveMinutes(bedId) {
+      const bed = bedsMap.get(bedId);
+      if (!bed || bed.status !== 'needling') return;
+      const newTarget = (bed.targetMinutes || 15) + 5;
+      announcedOvertimeIds.delete(bedId);
+      saveBed(bedId, { targetMinutes: newTarget });
+      showToast(`${bed.name} 已延長 5 分鐘（共 ${newTarget} 分）`, 'info');
+    }
+
+    function clearBed(bedId) {
+      const bed = bedsMap.get(bedId);
+      if (!bed) return;
+      announcedOvertimeIds.delete(bedId);
+      saveBed(bedId, {
+        status: 'idle',
+        waitStartTime: null,
+        waitedSeconds: 0,
+        needleStartTime: null,
+        targetMinutes: 15,
+        tags: [],
+        note: ''
+      });
+      showToast(`${bed.name} 已完成取針並清床`, 'success');
+    }
+
+    function toggleTag(bedId, tag) {
+      const bed = bedsMap.get(bedId);
+      if (!bed) return;
+      const currentTags = Array.isArray(bed.tags) ? [...bed.tags] : [];
+      const idx = currentTags.indexOf(tag);
+      if (idx >= 0) {
+        currentTags.splice(idx, 1);
+      } else {
+        currentTags.push(tag);
+      }
+      saveBed(bedId, { tags: currentTags });
+    }
+
+    function handleNoteInput(bedId, value) {
+      const existing = bedsMap.get(bedId);
+      if (existing) {
+        existing.note = value;
+      }
+      if (noteDebounceTimers.has(bedId)) {
+        clearTimeout(noteDebounceTimers.get(bedId));
+      }
+      noteDebounceTimers.set(bedId, setTimeout(async () => {
+        if (isCloudMode && currentUser) {
+          try {
+            await updateDoc(getBedDocRef(bedId), { note: value });
+          } catch (e) {
+            console.error('備註同步失敗:', e);
+          }
+        }
+      }, 450));
+    }
+
+    // ==================== 卡片 HTML 渲染 ====================
+    function buildBedVisualHeader(bed, isOvertime) {
+      let blockBg = 'bg-[#125B73]/90 text-white';
+      let statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-200 text-slate-600">空床</span>';
+
+      if (bed.status === 'waiting') {
+        blockBg = 'bg-amber-500 text-white';
+        statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">等候中</span>';
+      } else if (bed.status === 'needling' && !isOvertime) {
+        blockBg = 'bg-[#125B73] text-white';
+        statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-100 text-[#0d4456] border border-cyan-300">留針中</span>';
+      } else if (bed.status === 'needling' && isOvertime) {
+        blockBg = 'bg-red-600 text-white';
+        statusBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-red-600 text-white animate-pulse">時間到・請起針</span>';
+      }
+
+      const typeLabel = bed.type === 'seat' ? '坐位' : '床位';
+      const clearText = bed.status === 'waiting' ? '取消／清床' : '提前起針／清床';
+
+      return `
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="${blockBg} w-16 h-14 rounded-xl flex flex-col items-center justify-center shadow-inner shrink-0 border border-black/10 transition-colors">
+              <span class="text-xl font-black tracking-wide leading-none">${escapeHtml(bed.name)}</span>
+              <span class="text-[10px] opacity-80 mt-1 leading-none">${typeLabel}</span>
+            </div>
+            <div>
+              ${statusBadge}
+            </div>
+          </div>
+          ${bed.status !== 'idle' && !isOvertime ? `
+            <button data-action="clear" data-id="${bed.id}"
+              class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 font-bold transition shrink-0">
+              ${clearText}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function buildTimerAreaHTML(bed, timing) {
+      if (bed.status === 'idle') {
+        return `
+          <div class="flex-1 flex flex-col justify-center py-2">
+            <div class="text-slate-400 text-sm font-medium text-center mb-3">目前空床閒置中</div>
+            <button data-action="wait" data-id="${bed.id}"
+              class="w-full py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-sm font-bold transition active:scale-[0.98]">
+              ⏳ 開始等候
+            </button>
+          </div>
+        `;
+      }
+
+      if (bed.status === 'waiting') {
+        return `
+          <div class="flex-1 flex flex-col justify-center py-2">
+            <div class="flex items-baseline justify-between bg-amber-50/80 rounded-xl px-3.5 py-2.5 border border-amber-200/80">
+              <span class="text-xs font-bold text-amber-800">已等候時間</span>
+              <span class="text-3xl font-black text-amber-600 tabular-nums font-mono" data-wait-display="${bed.id}">
+                ${formatMMSS(timing.waitedSec)}
+              </span>
+            </div>
+            <div class="text-xs text-amber-700/80 mt-2 text-center">點選下方分鐘數立即開始留針計時</div>
+          </div>
+        `;
+      }
+
+      if (bed.status === 'needling') {
+        if (timing.isOvertime) {
+          return `
+            <div class="space-y-2 py-1">
+              <div class="flex items-baseline justify-between bg-red-100/80 rounded-xl px-3.5 py-2 border border-red-300">
+                <span class="text-xs font-bold text-red-700">已超時</span>
+                <span class="text-3xl font-black text-red-600 tabular-nums font-mono" data-overtime-display="${bed.id}">
+                  +${formatMMSS(timing.overtimeSec)}
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] bg-white/80 rounded-lg p-1.5 border border-red-100">
+                <div><div class="text-slate-400">已等候</div><div class="font-bold text-slate-700 tabular-nums">${formatMMSS(timing.waitedSec)}</div></div>
+                <div><div class="text-slate-400">已留針</div><div class="font-bold text-red-700 tabular-nums" data-needled-display="${bed.id}">${formatMMSS(timing.needledSec)}</div></div>
+                <div><div class="text-slate-400">預計</div><div class="font-bold text-slate-700">${bed.targetMinutes} 分</div></div>
+              </div>
+              <div class="w-full h-2 bg-red-200 rounded-full overflow-hidden">
+                <div class="h-full bg-red-600 w-full"></div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="space-y-2 py-1">
+            <div class="flex items-baseline justify-between bg-cyan-50/80 rounded-xl px-3.5 py-2 border border-cyan-200/80">
+              <span class="text-xs font-bold text-[#0d4456]">剩餘時間</span>
+              <span class="text-3xl font-black text-[#125B73] tabular-nums font-mono" data-remain-display="${bed.id}">
+                ${formatMMSS(timing.remainingSec)}
+              </span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] bg-slate-50 rounded-lg p-1.5 border border-slate-100">
+              <div><div class="text-slate-400">已等候</div><div class="font-bold text-slate-700 tabular-nums">${formatMMSS(timing.waitedSec)}</div></div>
+              <div><div class="text-slate-400">已留針</div><div class="font-bold text-[#125B73] tabular-nums" data-needled-display="${bed.id}">${formatMMSS(timing.needledSec)}</div></div>
+              <div><div class="text-slate-400">預計</div><div class="font-bold text-slate-700">${bed.targetMinutes} 分</div></div>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div data-progress-bar="${bed.id}" class="h-full bg-[#125B73] transition-all duration-500 rounded-full" style="width: ${timing.progress}%"></div>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function createBedCardElement(bed) {
+      const timing = getBedTiming(bed);
+      const isOvertime = timing.isOvertime;
+
+      let cardClass = 'bg-white border-slate-200 border';
+      if (bed.status === 'waiting') cardClass = 'card-waiting border-amber-400 border-2';
+      else if (bed.status === 'needling' && !isOvertime) cardClass = 'card-needling border-[#125B73] border-2';
+      else if (bed.status === 'needling' && isOvertime) cardClass = 'card-overtime border-red-600 border-2';
+
+      const card = document.createElement('div');
+      card.dataset.bedCard = bed.id;
+      card.className = `${cardClass} rounded-2xl shadow-sm hover:shadow-md transition-all p-3.5 lg:p-4 flex flex-col justify-between gap-3 h-full`;
+
+      // 時間到專屬大按鈕
+      const overtimeActions = (bed.status === 'needling' && isOvertime) ? `
+        <div class="grid grid-cols-3 gap-2">
+          <button data-action="clear" data-id="${bed.id}"
+            class="col-span-2 py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.98]">
+            ✓ 確認起針／清床
+          </button>
+          <button data-action="add5" data-id="${bed.id}"
+            class="py-2.5 px-2 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-300 font-bold text-sm transition active:scale-[0.98]">
+            +5分 延長
+          </button>
+        </div>
+      ` : '';
+
+      // 5 / 10 / 15 / 20 min 快速設定列 + 留針中顯示 +5分
+      const presetButtons = PRESET_MINUTES.map(min => {
+        const isActive = bed.status === 'needling' && bed.targetMinutes === min;
+        const btnStyle = isActive
+          ? 'bg-[#125B73] text-white border-[#125B73] shadow-sm'
+          : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/35';
+        return `
+          <button data-action="preset" data-id="${bed.id}" data-min="${min}"
+            class="${btnStyle} py-1.5 px-0.5 rounded-xl border text-[11px] lg:text-sm font-bold transition active:scale-95 tabular-nums">
+            ${min}min
+          </button>
+        `;
+      }).join('');
+
+      const addFiveBtn = (bed.status === 'needling' && !isOvertime) ? `
+        <button data-action="add5" data-id="${bed.id}"
+          class="bg-cyan-50 hover:bg-cyan-100 text-[#0d4456] border border-cyan-300 py-1.5 px-0.5 rounded-xl text-[11px] lg:text-sm font-bold transition active:scale-95">
+          +5分
+        </button>
+      ` : '';
+
+      const gridCols = (bed.status === 'needling' && !isOvertime) ? 'grid-cols-5' : 'grid-cols-4';
+
+      // 5 個快速輔助標記（照燈、電針、敷貼、美顏、拔罐）
+      const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
+      const tagButtons = CLINICAL_TAGS.map(tag => {
+        const selected = activeTags.includes(tag.key);
+        const tagStyle = selected
+          ? tag.activeClass
+          : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+        return `
+          <button data-action="tag" data-id="${bed.id}" data-tag="${tag.key}"
+            class="${tagStyle} px-2 py-1 rounded-full border text-xs font-semibold transition active:scale-95 inline-flex items-center gap-1">
+            <span>${tag.icon}</span><span>${tag.key}</span>
+          </button>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="space-y-3 flex-1 flex flex-col">
+          ${buildBedVisualHeader(bed, isOvertime)}
+          <div data-timer-area="${bed.id}" class="flex-1 flex flex-col"></div>
+          ${overtimeActions}
+        </div>
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="grid ${gridCols} gap-1.5">
+            ${presetButtons}
+            ${addFiveBtn}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${tagButtons}
+          </div>
+          <input type="text" data-note-input="${bed.id}" value="${escapeHtml(bed.note || '')}"
+            placeholder="病患備註（姓氏／部位，按 Enter 同步）"
+            class="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]/40" />
+        </div>
+      `;
+
+      const timerArea = card.querySelector(`[data-timer-area="${bed.id}"]`);
+      if (timerArea) {
+        timerArea.innerHTML = buildTimerAreaHTML(bed, timing);
+      }
+
+      return card;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== 完整看板渲染（標準 6 宮格） ====================
+    function renderAllBoards() {
+      const boardGrid = document.getElementById('board-grid');
+
+      // 記住目前聚焦的備註輸入框，避免同步更新打斷打字
+      const activeEl = document.activeElement;
+      const focusedBedId = activeEl && activeEl.dataset ? activeEl.dataset.noteInput : null;
+      const cursorPos = focusedBedId ? activeEl.selectionStart : null;
+
+      boardGrid.innerHTML = '';
+
+      const sortedBeds = Array.from(bedsMap.values()).sort((a, b) => getBedSortOrder(a) - getBedSortOrder(b));
+      sortedBeds.forEach(bed => {
+        boardGrid.appendChild(createBedCardElement(bed));
+      });
+
+      // 恢復輸入框焦點
+      if (focusedBedId) {
+        const input = document.querySelector(`[data-note-input="${focusedBedId}"]`);
+        if (input) {
+          input.focus();
+          if (cursorPos !== null) input.setSelectionRange(cursorPos, cursorPos);
+        }
+      }
+
+      updateStatsAndTimers();
+    }
+
+    // ==================== 每秒計時更新（不破壞輸入框焦點） ====================
+    function updateStatsAndTimers() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('zh-TW', { hour12: false });
+
+      let idleCount = 0;
+      let waitingCount = 0;
+      let needlingCount = 0;
+      let overtimeCount = 0;
+      let needFullRerender = false;
+
+      bedsMap.forEach(bed => {
+        const timing = getBedTiming(bed, now.getTime());
+
+        if (bed.status === 'idle') {
+          idleCount++;
+        } else if (bed.status === 'waiting') {
+          waitingCount++;
+          const waitEl = document.querySelector(`[data-wait-display="${bed.id}"]`);
+          if (waitEl) waitEl.textContent = formatMMSS(timing.waitedSec);
+        } else if (bed.status === 'needling') {
+          if (timing.isOvertime) {
+            overtimeCount++;
+            // 剛跨越時間到門檻：觸發重新渲染轉紅並播報語音
+            const cardEl = document.querySelector(`[data-bed-card="${bed.id}"]`);
+            if (cardEl && !cardEl.classList.contains('card-overtime')) {
+              needFullRerender = true;
+            }
+            if (!announcedOvertimeIds.has(bed.id)) {
+              announcedOvertimeIds.add(bed.id);
+              speakText(`${bed.name} 時間到了，請協助起針`);
+              showToast(`🔔 ${bed.name} 時間到了，請協助起針！`, 'error');
+            }
+            const otEl = document.querySelector(`[data-overtime-display="${bed.id}"]`);
+            if (otEl) otEl.textContent = `+${formatMMSS(timing.overtimeSec)}`;
+            const ndEl = document.querySelector(`[data-needled-display="${bed.id}"]`);
+            if (ndEl) ndEl.textContent = formatMMSS(timing.needledSec);
+          } else {
+            needlingCount++;
+            const ndEl = document.querySelector(`[data-needled-display="${bed.id}"]`);
+            if (ndEl) ndEl.textContent = formatMMSS(timing.needledSec);
+            const rmEl = document.querySelector(`[data-remain-display="${bed.id}"]`);
+            if (rmEl) rmEl.textContent = formatMMSS(timing.remainingSec);
+            const pbEl = document.querySelector(`[data-progress-bar="${bed.id}"]`);
+            if (pbEl) pbEl.style.width = `${timing.progress}%`;
+          }
+        }
+      });
+
+      document.getElementById('stat-idle').textContent = idleCount;
+      document.getElementById('stat-waiting').textContent = waitingCount;
+      document.getElementById('stat-needling').textContent = needlingCount;
+      document.getElementById('stat-overtime').textContent = overtimeCount;
+
+      if (needFullRerender) {
+        renderAllBoards();
+      }
+    }
+
+    // ==================== 事件委派（卡片按鈕與輸入） ====================
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const bedId = btn.dataset.id;
+
+      if (action === 'wait') startWaiting(bedId);
+      else if (action === 'preset') startNeedling(bedId, Number(btn.dataset.min));
+      else if (action === 'add5') addFiveMinutes(bedId);
+      else if (action === 'clear') clearBed(bedId);
+      else if (action === 'tag') toggleTag(bedId, btn.dataset.tag);
+    });
+
+    document.addEventListener('input', (e) => {
+      const input = e.target.closest('input[data-note-input]');
+      if (!input) return;
+      handleNoteInput(input.dataset.noteInput, input.value);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const input = e.target.closest('input[data-note-input]');
+      if (!input || e.key !== 'Enter') return;
+      input.blur();
+    });
+
+    document.addEventListener('focusout', async (e) => {
+      const input = e.target.closest('input[data-note-input]');
+      if (!input) return;
+      const bedId = input.dataset.noteInput;
+      if (noteDebounceTimers.has(bedId)) {
+        clearTimeout(noteDebounceTimers.get(bedId));
+      }
+      if (isCloudMode && currentUser) {
+        try {
+          await updateDoc(getBedDocRef(bedId), { note: input.value });
+        } catch (err) {
+          console.error('備註失焦同步失敗:', err);
+        }
+      }
+    });
+
+    document.getElementById('btn-sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound-toggle');
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (soundEnabled) {
+        icon.textContent = '🔊';
+        label.textContent = '語音開啟';
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 transition active:scale-95';
+        showToast('已開啟語音與音效提醒', 'success');
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = '靜音模式';
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 transition active:scale-95';
+        showToast('已切換為靜音模式', 'info');
+      }
+    });
+
+    document.getElementById('btn-test-sound').addEventListener('click', () => {
+      if (!soundEnabled) {
+        showToast('目前為靜音模式，請先開啟語音', 'warning');
+        return;
+      }
+      speakText('床2 留針時間到，請協助取針');
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      showConfirm(
+        '確認全部清床？',
+        '此操作會將所有床位與坐位重置為「空床」並清除備註與標記，適合下診時使用。確定要執行嗎？',
+        async () => {
+          const ids = Array.from(bedsMap.keys());
+          for (const id of ids) {
+            await saveBed(id, {
+              status: 'idle',
+              waitStartTime: null,
+              waitedSeconds: 0,
+              needleStartTime: null,
+              targetMinutes: 15,
+              tags: [],
+              note: ''
+            });
+          }
+          announcedOvertimeIds.clear();
+          showToast('已完成全部清床重置', 'success');
+        }
+      );
+    });
+
+    // ==================== 床位管理 Modal ====================
+    const manageModal = document.getElementById('manage-modal');
+
+    function renderManageModalList() {
+      const listEl = document.getElementById('manage-bed-list');
+      listEl.innerHTML = '';
+      const sortedBeds = Array.from(bedsMap.values()).sort((a, b) => getBedSortOrder(a) - getBedSortOrder(b));
+
+      sortedBeds.forEach((bed, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white';
+        row.innerHTML = `
+          <span class="text-xs font-mono text-slate-400 w-5 text-center">${idx + 1}</span>
+          <input type="text" value="${escapeHtml(bed.name)}" data-rename-id="${bed.id}"
+            class="w-28 sm:w-36 px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-clinic" />
+          <span class="text-xs text-slate-500 flex-1">${bed.type === 'seat' ? '治療椅（坐位）' : '針灸床（床位）'}</span>
+          <button type="button" data-save-name="${bed.id}"
+            class="px-3 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-[#0d4456] text-xs font-bold transition">
+            儲存名稱
+          </button>
+          <button type="button" data-delete-bed="${bed.id}"
+            class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
+            刪除
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('btn-manage-beds').addEventListener('click', () => {
+      renderManageModalList();
+      manageModal.classList.remove('hidden');
+      manageModal.classList.add('flex');
+    });
+
+    const closeManageModal = () => {
+      manageModal.classList.add('hidden');
+      manageModal.classList.remove('flex');
+    };
+    document.getElementById('manage-close').addEventListener('click', closeManageModal);
+    document.getElementById('manage-done').addEventListener('click', closeManageModal);
+
+    document.getElementById('btn-add-bed').addEventListener('click', async () => {
+      const nameInput = document.getElementById('new-bed-name');
+      const typeSelect = document.getElementById('new-bed-type');
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast('請輸入床位或坐位名稱', 'warning');
+        return;
+      }
+      const type = typeSelect.value;
+      const id = 'bed-' + Date.now();
+      const maxOrder = Math.max(0, ...Array.from(bedsMap.values()).map(b => b.order || 0));
+
+      await createBedDoc(createEmptyBedState({ id, name, type, order: maxOrder + 1 }));
+      nameInput.value = '';
+      showToast(`已新增「${name}」`, 'success');
+    });
+
+    document.getElementById('manage-bed-list').addEventListener('click', async (e) => {
+      const saveBtn = e.target.closest('button[data-save-name]');
+      if (saveBtn) {
+        const id = saveBtn.dataset.saveName;
+        const input = document.querySelector(`input[data-rename-id="${id}"]`);
+        const newName = input ? input.value.trim() : '';
+        if (newName) {
+          await saveBed(id, { name: newName });
+          showToast(`已更新名稱為「${newName}」`, 'success');
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('button[data-delete-bed]');
+      if (delBtn) {
+        const id = delBtn.dataset.deleteBed;
+        const bed = bedsMap.get(id);
+        showConfirm('確認刪除床位？', `確定要刪除「${bed?.name || id}」嗎？`, async () => {
+          await removeBedDoc(id);
+          showToast('已刪除床位', 'info');
+        });
+      }
+    });
+
+    document.getElementById('btn-reset-default-beds').addEventListener('click', () => {
+      showConfirm('恢復預設 6 床配置？', '將補齊預設的床2、床3、床5、坐1、坐2、床1 並恢復六宮格順序，確定執行嗎？', async () => {
+        for (const meta of DEFAULT_BEDS) {
+          if (!bedsMap.has(meta.id)) {
+            await createBedDoc(createEmptyBedState(meta));
+          } else {
+            await saveBed(meta.id, { order: meta.order });
+          }
+        }
+        showToast('已恢復預設六宮格床位配置', 'success');
+      });
+    });
+
+    // ==================== Firebase 初始化與啟動 ====================
+    function setSyncStatus(connected, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      dot.className = `inline-block w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      label.textContent = text;
+    }
+
+    async function initApp() {
+      // 啟動每秒計時器
+      setInterval(updateStatsAndTimers, 1000);
+
+      // 檢查是否有環境提供的 Firebase 設定
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          // RULE 3: 先完成驗證再進行任何 Firestore 操作
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, async (user) => {
+            if (!user) return;
+            currentUser = user;
+            isCloudMode = true;
+            setSyncStatus(true, '多人即時同步中');
+
+            // 檢查集合是否為空，若空則寫入預設 6 床
+            const colRef = getBedsCollectionRef();
+            const snap = await getDocs(colRef);
+            if (snap.empty) {
+              for (const meta of DEFAULT_BEDS) {
+                await setDoc(getBedDocRef(meta.id), createEmptyBedState(meta));
+              }
+            }
+
+            // RULE 1 & RULE 2: 嚴格路徑且不使用複合查詢，於記憶體中排序
+            onSnapshot(
+              colRef,
+              (snapshot) => {
+                const newMap = new Map();
+                snapshot.forEach(docSnap => {
+                  newMap.set(docSnap.id, { id: docSnap.id, ...docSnap.data() });
+                });
+                bedsMap = newMap;
+                renderAllBoards();
+              },
+              (error) => {
+                console.error('Firestore 監聽錯誤:', error);
+                setSyncStatus(false, '同步中斷，請重新整理');
+              }
+            );
+          });
+          return;
+        } catch (err) {
+          console.error('Firebase 初始化失敗，切換為單機模式:', err);
+        }
+      }
+
+      // 若未配置 Firebase（例如直接獨立開啟 HTML 檔案），自動以單機展示模式運作
+      isCloudMode = false;
+      setSyncStatus(false, '單機模式（未連接雲端）');
+      DEFAULT_BEDS.forEach(meta => {
+        bedsMap.set(meta.id, createEmptyBedState(meta));
+      });
+      renderAllBoards();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
