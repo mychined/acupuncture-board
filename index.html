@@ -249,15 +249,15 @@
     };
 
     // ==================== 常數與預設配置 ====================
-    const PRESET_MINUTES = [5, 10, 15, 20];
+    const PRESET_MINUTES = [4.5, 9.5, 14.5, 25];
 
     // 5 個快速輔助標記（含圖示與亮起專屬色碼）
     const CLINICAL_TAGS = [
-      { key: '照燈', icon: '☀️', activeClass: 'bg-orange-500 text-white border-orange-500 shadow-sm' },
-      { key: '電針', icon: '⚡', activeClass: 'bg-amber-500 text-white border-amber-500 shadow-sm' },
+      { key: '針灸', icon: '🪡', activeClass: 'bg-blue-600 text-white border-blue-600 shadow-sm' },
       { key: '敷貼', icon: '🩹', activeClass: 'bg-emerald-600 text-white border-emerald-600 shadow-sm' },
       { key: '美顏', icon: '✨', activeClass: 'bg-fuchsia-600 text-white border-fuchsia-600 shadow-sm' },
-      { key: '拔罐', icon: '🔴', activeClass: 'bg-rose-600 text-white border-rose-600 shadow-sm' }
+      { key: '拔罐', icon: '🔴', activeClass: 'bg-rose-600 text-white border-rose-600 shadow-sm' },
+      { key: '灸', icon: '🔥', activeClass: 'bg-orange-500 text-white border-orange-500 shadow-sm' }
     ];
 
     // 標準 6 宮格固定排列順序：第一排 床2、床3、床5；第二排 坐1、坐2、床1
@@ -301,7 +301,7 @@
         waitStartTime: null,
         waitedSeconds: 0,
         needleStartTime: null,
-        targetMinutes: 15,
+        targetMinutes: 14.5,
         tags: [],
         note: ''
       };
@@ -436,7 +436,7 @@
       }
       if (bed.status === 'needling' && bed.needleStartTime) {
         const needledSec = Math.max(0, Math.floor((nowMs - bed.needleStartTime) / 1000));
-        const targetSec = (bed.targetMinutes || 15) * 60;
+        const targetSec = Math.round((bed.targetMinutes || 14.5) * 60);
         const diff = targetSec - needledSec;
         const isOvertime = diff <= 0;
         const remainingSec = isOvertime ? 0 : diff;
@@ -579,95 +579,112 @@
       });
     }
 
-    function addFiveMinutes(bedId) {
+    function adjustNeedlingTime(bedId, deltaMinutes) {
       const bed = bedsMap.get(bedId);
       if (!bed || bed.status !== 'needling') return;
-      const newTarget = (bed.targetMinutes || 15) + 5;
+      const currentTarget = Number(bed.targetMinutes) || 14.5;
+      const newTarget = Math.max(0.5, Math.round((currentTarget + deltaMinutes) * 10) / 10);
+      if (newTarget === currentTarget) {
+        showToast(`${bed.name} 最短留針時間為 0.5 分鐘`, 'warning');
+        return;
+      }
       announcedOvertimeIds.delete(bedId);
       saveBed(bedId, { targetMinutes: newTarget });
-      showToast(`${bed.name} 已延長 5 分鐘（共 ${newTarget} 分）`, 'info');
+      const label = Math.abs(deltaMinutes) === 0.5
+        ? (deltaMinutes > 0 ? '+30秒' : '-30秒')
+        : (deltaMinutes > 0 ? `+${deltaMinutes}分` : `${deltaMinutes}分`);
+      showToast(`${bed.name} 留針時間 ${label}（預計 ${newTarget} 分）`, 'info');
+    }
+
+    function addFiveMinutes(bedId) {
+      adjustNeedlingTime(bedId, 5);
     }
 
     function clearBed(bedId) {
-      const bed = bedsMap.get(bedId);
-      if (!bed) return;
       announcedOvertimeIds.delete(bedId);
       saveBed(bedId, {
         status: 'idle',
         waitStartTime: null,
         waitedSeconds: 0,
         needleStartTime: null,
-        targetMinutes: 15,
+        targetMinutes: 14.5,
         tags: [],
         note: ''
       });
-      showToast(`${bed.name} 已完成取針並清床`, 'success');
     }
 
-    function toggleTag(bedId, tag) {
+    function toggleTag(bedId, tagKey) {
       const bed = bedsMap.get(bedId);
       if (!bed) return;
       const currentTags = Array.isArray(bed.tags) ? [...bed.tags] : [];
-      const idx = currentTags.indexOf(tag);
+      const idx = currentTags.indexOf(tagKey);
       if (idx >= 0) {
         currentTags.splice(idx, 1);
       } else {
-        currentTags.push(tag);
+        currentTags.push(tagKey);
       }
       saveBed(bedId, { tags: currentTags });
     }
 
     function handleNoteInput(bedId, value) {
-      const existing = bedsMap.get(bedId);
-      if (existing) {
-        existing.note = value;
-      }
+      const bed = bedsMap.get(bedId);
+      if (!bed) return;
+      bed.note = value;
+      bedsMap.set(bedId, bed);
+
       if (noteDebounceTimers.has(bedId)) {
         clearTimeout(noteDebounceTimers.get(bedId));
       }
-      noteDebounceTimers.set(bedId, setTimeout(async () => {
+      const timer = setTimeout(async () => {
         if (isCloudMode && currentUser) {
           try {
             await updateDoc(getBedDocRef(bedId), { note: value });
-          } catch (e) {
-            console.error('備註同步失敗:', e);
+          } catch (err) {
+            console.error('備註同步失敗:', err);
           }
         }
-      }, 450));
+      }, 450);
+      noteDebounceTimers.set(bedId, timer);
     }
 
-    // ==================== 卡片 HTML 渲染 ====================
+    // ==================== 卡片區塊 HTML 建構 ====================
     function buildBedVisualHeader(bed, isOvertime) {
-      let blockBg = 'bg-[#125B73]/90 text-white';
-      let statusBadge = '<span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-slate-200 text-slate-600 whitespace-nowrap">空床</span>';
+      let badgeClass = 'bg-slate-200 text-slate-700';
+      let statusBadgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
+      let statusLabel = '空床';
 
       if (bed.status === 'waiting') {
-        blockBg = 'bg-amber-500 text-white';
-        statusBadge = '<span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 whitespace-nowrap">等候</span>';
+        badgeClass = 'bg-amber-500 text-white';
+        statusBadgeClass = 'bg-amber-100 text-amber-800 border-amber-300';
+        statusLabel = '等候中';
       } else if (bed.status === 'needling' && !isOvertime) {
-        blockBg = 'bg-[#125B73] text-white';
-        statusBadge = '<span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-cyan-100 text-[#0d4456] border border-cyan-300 whitespace-nowrap">留針</span>';
+        badgeClass = 'bg-[#125B73] text-white';
+        statusBadgeClass = 'bg-cyan-100 text-[#0d4456] border-cyan-300';
+        statusLabel = '留針中';
       } else if (bed.status === 'needling' && isOvertime) {
-        blockBg = 'bg-red-600 text-white';
-        statusBadge = '<span class="px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-red-600 text-white animate-pulse whitespace-nowrap">時間到</span>';
+        badgeClass = 'bg-red-600 text-white';
+        statusBadgeClass = 'bg-red-100 text-red-700 border-red-300 animate-pulse';
+        statusLabel = '時間到';
       }
 
-      const clearText = bed.status === 'waiting' ? '取消' : '清床';
+      const clearBtn = bed.status !== 'idle' ? `
+        <button data-action="clear" data-id="${bed.id}" type="button"
+          class="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-300 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0">
+          清床
+        </button>
+      ` : '';
 
       return `
         <div class="flex items-center justify-between gap-1 shrink-0">
-          <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <div class="${blockBg} px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg flex items-center justify-center shadow-inner shrink-0 border border-black/10 transition-colors">
-              <span class="text-sm sm:text-base lg:text-xl font-black tracking-wide leading-none">${escapeHtml(bed.name)}</span>
-            </div>
-            ${statusBadge}
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="${badgeClass} px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0 shadow-xs">
+              ${escapeHtml(bed.name)}
+            </span>
+            <span class="${statusBadgeClass} px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
+              ${statusLabel}
+            </span>
           </div>
-          ${bed.status !== 'idle' && !isOvertime ? `
-            <button data-action="clear" data-id="${bed.id}"
-              class="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md bg-slate-100 hover:bg-red-50 text-slate-500 hover:text-red-600 font-bold transition shrink-0">
-              ${clearText}
-            </button>
-          ` : ''}
+          ${clearBtn}
         </div>
       `;
     }
@@ -675,10 +692,10 @@
     function buildTimerAreaHTML(bed, timing) {
       if (bed.status === 'idle') {
         return `
-          <div class="flex-1 flex flex-col justify-center min-h-0">
-            <button data-action="wait" data-id="${bed.id}"
-              class="w-full py-1.5 sm:py-2.5 lg:py-3 px-2 rounded-lg sm:rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-bold transition active:scale-[0.98]">
-              ⏳ 開始等候
+          <div class="flex-1 flex flex-col items-center justify-center min-h-0 py-0.5">
+            <button data-action="wait" data-id="${bed.id}" type="button"
+              class="w-full h-full min-h-[38px] rounded-lg sm:rounded-xl border-2 border-dashed border-slate-300 hover:border-amber-400 hover:bg-amber-50/70 text-slate-500 hover:text-amber-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 active:scale-95">
+              <span>＋ 病人上床（開始等候）</span>
             </button>
           </div>
         `;
@@ -686,12 +703,15 @@
 
       if (bed.status === 'waiting') {
         return `
-          <div class="flex-1 flex flex-col justify-center min-h-0">
-            <div class="flex items-center justify-between bg-amber-50/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-2 border border-amber-200/80">
+          <div class="flex-1 flex flex-col justify-center gap-1 min-h-0">
+            <div class="flex items-center justify-between bg-amber-50/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 border border-amber-200/90">
               <span class="text-[10px] sm:text-xs font-bold text-amber-800">已等候</span>
               <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-amber-600 tabular-nums font-mono leading-none" data-wait-display="${bed.id}">
                 ${formatMMSS(timing.waitedSec)}
               </span>
+            </div>
+            <div class="text-[10px] sm:text-xs text-amber-700/80 text-center compact-hide">
+              點選下方時間開始留針倒數
             </div>
           </div>
         `;
@@ -701,22 +721,20 @@
         if (timing.isOvertime) {
           return `
             <div class="flex-1 flex flex-col justify-center gap-1 min-h-0">
-              <div class="flex items-center justify-between bg-red-100/90 rounded-lg px-2 sm:px-3 py-1 sm:py-1.5 border border-red-300">
-                <span class="text-[10px] sm:text-xs font-bold text-red-700">超時</span>
-                <span class="compact-timer-text text-lg sm:text-2xl lg:text-3xl font-black text-red-600 tabular-nums font-mono leading-none" data-overtime-display="${bed.id}">
+              <div class="flex items-center justify-between bg-red-100/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-red-300">
+                <span class="text-[10px] sm:text-xs font-extrabold text-red-700">超時</span>
+                <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-red-600 tabular-nums font-mono leading-none" data-overtime-display="${bed.id}">
                   +${formatMMSS(timing.overtimeSec)}
                 </span>
               </div>
-              <div class="grid grid-cols-3 gap-1">
-                <button data-action="clear" data-id="${bed.id}"
-                  class="col-span-2 py-1 sm:py-1.5 px-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-[11px] sm:text-xs lg:text-sm shadow-sm transition active:scale-[0.98]">
-                  ✓ 起針清床
-                </button>
-                <button data-action="add5" data-id="${bed.id}"
-                  class="py-1 sm:py-1.5 px-1 rounded-lg bg-white hover:bg-red-50 text-red-700 border border-red-300 font-bold text-[11px] sm:text-xs lg:text-sm transition active:scale-[0.98]">
-                  +5分
-                </button>
+              <div class="flex items-center justify-between text-[10px] lg:text-xs text-red-700/90 px-0.5 tabular-nums">
+                <span>已留 <strong data-needled-display="${bed.id}">${formatMMSS(timing.needledSec)}</strong></span>
+                <span>預計 ${bed.targetMinutes}m</span>
               </div>
+              <button data-action="clear" data-id="${bed.id}" type="button"
+                class="w-full py-1 sm:py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+                ✓ 完成取針並清床
+              </button>
             </div>
           `;
         }
@@ -728,6 +746,24 @@
               <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-[#125B73] tabular-nums font-mono leading-none" data-remain-display="${bed.id}">
                 ${formatMMSS(timing.remainingSec)}
               </span>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+              <button data-action="adjust" data-id="${bed.id}" data-delta="-1"
+                class="py-0.5 sm:py-1 px-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] sm:text-xs font-bold transition active:scale-95 tabular-nums leading-tight">
+                -1m
+              </button>
+              <button data-action="adjust" data-id="${bed.id}" data-delta="-0.5"
+                class="py-0.5 sm:py-1 px-0.5 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] sm:text-xs font-bold transition active:scale-95 tabular-nums leading-tight">
+                -30s
+              </button>
+              <button data-action="adjust" data-id="${bed.id}" data-delta="0.5"
+                class="py-0.5 sm:py-1 px-0.5 rounded-md bg-cyan-50 hover:bg-cyan-100 text-[#0d4456] border border-cyan-200 text-[10px] sm:text-xs font-bold transition active:scale-95 tabular-nums leading-tight">
+                +30s
+              </button>
+              <button data-action="adjust" data-id="${bed.id}" data-delta="1"
+                class="py-0.5 sm:py-1 px-0.5 rounded-md bg-cyan-50 hover:bg-cyan-100 text-[#0d4456] border border-cyan-200 text-[10px] sm:text-xs font-bold transition active:scale-95 tabular-nums leading-tight">
+                +1m
+              </button>
             </div>
             <div class="flex items-center justify-between text-[10px] lg:text-xs text-slate-500 px-0.5 tabular-nums">
               <span>等 ${formatMMSS(timing.waitedSec)}</span>
@@ -911,6 +947,7 @@
 
       if (action === 'wait') startWaiting(bedId);
       else if (action === 'preset') startNeedling(bedId, Number(btn.dataset.min));
+      else if (action === 'adjust') adjustNeedlingTime(bedId, Number(btn.dataset.delta));
       else if (action === 'add5') addFiveMinutes(bedId);
       else if (action === 'clear') clearBed(bedId);
       else if (action === 'tag') toggleTag(bedId, btn.dataset.tag);
@@ -982,7 +1019,7 @@
               waitStartTime: null,
               waitedSeconds: 0,
               needleStartTime: null,
-              targetMinutes: 15,
+              targetMinutes: 14.5,
               tags: [],
               note: ''
             });
