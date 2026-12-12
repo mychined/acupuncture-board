@@ -243,6 +243,20 @@
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+    // =========================================================================
+    // 👇【多人即時同步設定區】發布到 GitHub 時，請把 Firebase 的設定貼在這裡 👇
+    //    將下方雙引號 "" 內換成您從 Firebase 複製的設定即可啟用跨裝置同步！
+    //    （若維持空白，網頁會自動以「單機模式」運作）
+    // =========================================================================
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     // ==================== 常數與預設配置 ====================
     const PRESET_MINUTES = [5, 10, 15, 20];
 
@@ -468,7 +482,7 @@
           await updateDoc(getBedDocRef(bedId), partialData);
         } catch (err) {
           console.error('更新床位失敗:', err);
-          showToast('同步更新失敗，請檢查網路', 'error');
+          showToast('同步更新失敗，請檢查網路或 Firebase 規則', 'error');
         }
       }
     }
@@ -1098,15 +1112,21 @@
       // 啟動每秒計時器
       setInterval(updateStatsAndTimers, 1000);
 
-      // 檢查是否有環境提供的 Firebase 設定
+      // 優先讀取環境設定，若無則讀取上方您填入的 MY_FIREBASE_CONFIG
+      let firebaseConfig = null;
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        firebaseConfig = JSON.parse(__firebase_config);
+      } else if (MY_FIREBASE_CONFIG && MY_FIREBASE_CONFIG.apiKey && MY_FIREBASE_CONFIG.projectId) {
+        firebaseConfig = MY_FIREBASE_CONFIG;
+      }
+
+      if (firebaseConfig) {
         try {
-          const firebaseConfig = JSON.parse(__firebase_config);
           const app = initializeApp(firebaseConfig);
           db = getFirestore(app);
           auth = getAuth(app);
 
-          // RULE 3: 先完成驗證再進行任何 Firestore 操作
+          // 先完成登入驗證再進行任何資料庫讀寫
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             await signInWithCustomToken(auth, __initial_auth_token);
           } else {
@@ -1128,7 +1148,7 @@
               }
             }
 
-            // RULE 1 & RULE 2: 嚴格路徑且不使用複合查詢，於記憶體中排序
+            // 監聽雲端即時變更
             onSnapshot(
               colRef,
               (snapshot) => {
@@ -1141,17 +1161,18 @@
               },
               (error) => {
                 console.error('Firestore 監聽錯誤:', error);
-                setSyncStatus(false, '同步中斷，請重新整理');
+                setSyncStatus(false, '同步受阻（請檢查 Firebase 規則）');
               }
             );
           });
           return;
         } catch (err) {
           console.error('Firebase 初始化失敗，切換為單機模式:', err);
+          setSyncStatus(false, '雲端連線失敗（已切單機模式）');
         }
       }
 
-      // 若未配置 Firebase（例如直接獨立開啟 HTML 檔案），自動以單機展示模式運作
+      // 若未配置 Firebase（例如尚未填入設定碼），自動以單機模式運作
       isCloudMode = false;
       setSyncStatus(false, '單機模式（未連接雲端）');
       DEFAULT_BEDS.forEach(meta => {
