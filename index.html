@@ -326,6 +326,7 @@
       announcedOvertime: new Set(), // 已語音播報過的超時 key（bedId + needlingStartAt）
       clockOffsetMs: 0,   // 雲端伺服器時間 - 本機時間（消除電腦與手機時差）
       isCloudSynced: false,
+      hasAutoSeeded: false, // 防止重複初始化覆蓋既有床位資料
       user: null,
       db: null,
       appId: 'clinic-acupuncture-board'
@@ -631,12 +632,29 @@
               };
             });
 
-            // 若資料庫尚無任何床位，自動初始化預設 6 床
-            if (Object.keys(incoming).length === 0) {
+            // 若資料來自本機快取且尚未載入床位（例如剛寫入 _clock_sync），直接略過等待雲端回傳，避免誤清空
+            if (Object.keys(incoming).length === 0 && snapshot.metadata.fromCache) {
+              return;
+            }
+
+            // 僅在確定來自雲端且資料庫完全無床位時，才逐一確認並初始化預設 6 床（絕不覆蓋已存在的床位）
+            if (Object.keys(incoming).length === 0 && !snapshot.metadata.fromCache && !state.hasAutoSeeded) {
+              state.hasAutoSeeded = true;
               for (const b of DEFAULT_BEDS) {
-                const empty = createEmptyBed(b.id, b.name, b.order);
-                incoming[b.id] = empty;
-                await setDoc(getBedDocRef(b.id), empty);
+                const ref = getBedDocRef(b.id);
+                const existing = await getDoc(ref);
+                if (!existing.exists()) {
+                  const empty = createEmptyBed(b.id, b.name, b.order);
+                  incoming[b.id] = empty;
+                  await setDoc(ref, empty);
+                } else {
+                  const data = existing.data();
+                  incoming[b.id] = {
+                    ...createEmptyBed(b.id, data.name || b.name, data.order ?? b.order),
+                    ...data,
+                    id: b.id
+                  };
+                }
               }
             }
 
