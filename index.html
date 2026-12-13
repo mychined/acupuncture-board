@@ -1,10 +1,10 @@
-```html
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>中醫診所針灸床即時動態看板</title>
+  <title>沐寬中醫針灸床動態看板</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -79,7 +79,7 @@
       }
     }
 
-    /* 橫向手機或較矮螢幕（高度 <= 540px）自動進入單行整合高密度模式，徹底避免重疊或被遮擋 */
+    /* 橫向手機或較矮螢幕（高度 <= 540px）：功能上拉至床號旁，按鈕自動撐滿並全面放大 */
     @media (max-height: 540px) {
       .compact-hide {
         display: none !important;
@@ -87,40 +87,86 @@
       .compact-show {
         display: inline !important;
       }
+      .compact-inline-flex {
+        display: inline-flex !important;
+      }
       .compact-header {
-        padding-top: 0.2rem !important;
-        padding-bottom: 0.2rem !important;
+        padding-top: 0.16rem !important;
+        padding-bottom: 0.16rem !important;
       }
       .compact-main {
         padding: 0.25rem !important;
       }
       .compact-grid {
-        gap: 0.25rem !important;
+        gap: 0.3rem !important;
       }
       .compact-card {
-        padding: 0.18rem 0.3rem !important;
-        gap: 0.1rem !important;
-        border-radius: 0.6rem !important;
+        padding: 0.28rem 0.35rem !important;
+        gap: 0.24rem !important;
+        border-radius: 0.65rem !important;
       }
-      /* 橫放時空床的治療方式自動改為單排平均分配，徹底避免兩排高度溢出重疊 */
-      .idle-treatment-grid {
+
+      /* 空床橫放：將快速留針時間上拉至床號旁（同一橫排），釋放整排高度讓 3×2 治療按鈕大幅放大 */
+      .compact-card-idle {
+        display: grid !important;
+        grid-template-columns: auto minmax(0, 1fr) !important;
+        grid-template-rows: auto minmax(0, 1fr) !important;
+        grid-template-areas:
+          "head presets"
+          "treatments treatments" !important;
+        gap: 0.26rem 0.28rem !important;
+      }
+      .idle-head {
+        grid-area: head;
+        align-self: stretch !important;
         display: flex !important;
-        gap: 0.15rem !important;
+        align-items: center !important;
+      }
+      .idle-presets {
+        grid-area: presets;
+        border-top: none !important;
+        padding-top: 0 !important;
+        align-self: stretch !important;
+        display: flex !important;
+        align-items: stretch !important;
+      }
+      .idle-presets .preset-btn-grid {
+        width: 100%;
+        height: 100%;
+        gap: 0.2rem !important;
+      }
+      .idle-treatments {
+        grid-area: treatments;
+        min-height: 0 !important;
+        height: 100% !important;
+      }
+      .idle-treatment-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-auto-rows: minmax(0, 1fr) !important;
+        gap: 0.24rem !important;
+        height: 100% !important;
       }
       .idle-treatment-btn {
-        flex: 1 1 0% !important;
         min-width: 0 !important;
         min-height: 0 !important;
-        padding: 0.12rem 0.05rem !important;
-        font-size: 10px !important;
-        line-height: 1.1 !important;
-        border-radius: 0.35rem !important;
+        height: 100% !important;
+        padding: 0.15rem 0.1rem !important;
+        font-size: 14.5px !important;
+        font-weight: 800 !important;
+        line-height: 1.15 !important;
+        border-radius: 0.5rem !important;
       }
-      /* 頂部床號、倒數時間與清床鈕合併為同一橫排 */
+
+      /* 非空床（等候／留針／超時）橫放：頂部床號、計時與清床合併單排，下方按鈕自動撐滿剩餘高度 */
+      .compact-active-top {
+        flex: 0 0 auto !important;
+        gap: 0.18rem !important;
+      }
       .bed-top-wrap {
         flex-direction: row !important;
-        align-items: center !important;
-        gap: 0.25rem !important;
+        align-items: stretch !important;
+        gap: 0.24rem !important;
         flex: 0 0 auto !important;
       }
       .bed-head-row {
@@ -128,53 +174,90 @@
       }
       .bed-name-group {
         order: 1;
+        display: flex !important;
+        align-items: stretch !important;
       }
       .bed-timer-box {
         order: 2;
         flex: 1 1 0% !important;
         min-width: 0;
+        display: flex !important;
+        align-items: stretch !important;
       }
       .bed-clear-btn {
         order: 3;
-        padding: 0.15rem 0.35rem !important;
-        font-size: 10px !important;
+        padding: 0.25rem 0.5rem !important;
+        font-size: 12.5px !important;
+        font-weight: 800 !important;
         line-height: 1.1 !important;
+        border-radius: 0.45rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
       .bed-name-badge {
-        padding: 0.2rem 0.35rem !important;
-        font-size: 11px !important;
-        border-radius: 0.375rem !important;
+        padding: 0.3rem 0.5rem !important;
+        font-size: 13.5px !important;
+        border-radius: 0.45rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
       .bed-timer-pill {
-        padding: 0.12rem 0.35rem !important;
-        border-radius: 0.375rem !important;
-        justify-content: center !important;
-        gap: 0.25rem !important;
+        width: 100% !important;
+        padding: 0.18rem 0.3rem !important;
+        border-radius: 0.45rem !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 0.2rem !important;
       }
       .compact-timer-text {
-        font-size: 0.88rem !important;
+        font-size: 1.15rem !important;
         line-height: 1.05 !important;
       }
-      .compact-controls {
+      .compact-inline-adjust {
+        padding: 0.2rem 0.38rem !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        line-height: 1.1 !important;
+        border-radius: 0.38rem !important;
+      }
+
+      /* 非空床下方控制區：治療按鈕與時間按鈕各自均分撐滿剩餘高度 */
+      .compact-active-controls {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
         border-top: none !important;
         padding-top: 0 !important;
-        gap: 0.1rem !important;
+        display: grid !important;
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 0.24rem !important;
+      }
+      .compact-active-controls .active-tag-grid,
+      .compact-active-controls .preset-btn-grid {
+        height: 100% !important;
+        gap: 0.2rem !important;
       }
       .compact-btn {
-        padding-top: 0.1rem !important;
-        padding-bottom: 0.1rem !important;
-        font-size: 9.5px !important;
-        line-height: 1.05 !important;
-        border-radius: 0.35rem !important;
+        height: 100% !important;
+        padding-top: 0.15rem !important;
+        padding-bottom: 0.15rem !important;
+        line-height: 1.1 !important;
+        border-radius: 0.45rem !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
       }
-      .compact-input {
-        padding: 0.06rem 0.3rem !important;
-        font-size: 9.5px !important;
-        line-height: 1.15 !important;
-        border-radius: 0.35rem !important;
+      .compact-preset-btn {
+        font-size: 13px !important;
+        font-weight: 800 !important;
+      }
+      .compact-tag-btn {
+        font-size: 12.5px !important;
+        font-weight: 800 !important;
       }
       .compact-progress {
-        height: 3px !important;
+        height: 4px !important;
       }
     }
   </style>
@@ -192,7 +275,7 @@
           </svg>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
-          <h1 class="text-xs sm:text-base lg:text-lg font-extrabold tracking-wide truncate">針灸床動態看板</h1>
+          <h1 class="text-[11px] sm:text-base lg:text-lg font-extrabold tracking-wide truncate">沐寬中醫針灸床動態看板</h1>
           <div class="flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="sync-text" class="truncate max-w-[85px] sm:max-w-none">連線中...</span>
@@ -227,7 +310,7 @@
 
   <!-- ==================== 主看板區域（全裝置統一 3×2 滿版六宮格） ==================== -->
   <main class="compact-main flex-1 min-h-0 max-w-7xl w-full mx-auto p-1.5 sm:p-2.5 lg:p-4 flex flex-col">
-    <section aria-label="針灸床六宮格動態看板" class="flex-1 min-h-0 flex flex-col">
+    <section aria-label="沐寬中醫針灸床動態看板" class="flex-1 min-h-0 flex flex-col">
       <div id="board-grid" class="compact-grid grid grid-cols-3 grid-rows-2 gap-1.5 sm:gap-2.5 lg:gap-4 flex-1 min-h-0">
         <!-- 由 JS 動態渲染：第一橫排（床2、床3、床5）；第二橫排（坐1、坐2、床1） -->
       </div>
@@ -360,7 +443,7 @@
       <div class="p-5 text-center space-y-2">
         <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-2xl font-bold">!</div>
         <h3 class="text-base font-extrabold text-slate-800">確定要全部清床嗎？</h3>
-        <p class="text-xs sm:text-sm text-slate-500">所有床位的計時、輔助標記與備註都會清空並同步至所有裝置。</p>
+        <p class="text-xs sm:text-sm text-slate-500">所有床位的計時與治療標記都會清空並同步至所有裝置。</p>
       </div>
       <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
         <button id="btn-cancel-clear-all" type="button"
@@ -467,8 +550,6 @@
       db: null,
       appId: 'clinic-acupuncture-board'
     };
-
-    const noteTimers = {}; // 備註欄輸入防抖計時器
 
     // ==================== 時間與格式化工具 ====================
     function getSyncedNow() {
@@ -971,6 +1052,7 @@
       };
       await saveBedToCloud(updated);
     }
+
     async function adjustNeedlingTime(bedId, deltaSeconds) {
       const bed = state.beds[bedId];
       if (!bed || bed.status !== 'needling') return;
@@ -1030,73 +1112,14 @@
       });
     }
 
-    function handleNoteChange(bedId, value, immediate = false) {
-      const bed = state.beds[bedId];
-      if (!bed) return;
-      bed.note = value;
-
-      if (noteTimers[bedId]) clearTimeout(noteTimers[bedId]);
-      const commit = async () => {
-        const latest = state.beds[bedId];
-        if (!latest) return;
-        if (state.isCloudSynced && state.db && state.user) {
-          try {
-            await setDoc(getBedDocRef(bedId), {
-              ...latest,
-              note: value,
-              updatedAt: getSyncedNow()
-            });
-          } catch (err) {
-            console.error('備註同步失敗:', err);
-          }
-        }
-      };
-
-      if (immediate) commit();
-      else noteTimers[bedId] = setTimeout(commit, 500);
-    }
-
     // ==================== 卡片 HTML 建構 ====================
-    function buildTopAndTimerHTML(bed, timing) {
+    function buildActiveTopHTML(bed, timing) {
       const isOvertime = timing.isOvertime;
-
-      // 1. 空床：中間直接顯示自訂治療方式，點選即開始計算等候時間
-      if (bed.status === 'idle') {
-        const tags = state.clinicalTags.length > 0 ? state.clinicalTags : DEFAULT_CLINICAL_TAGS;
-        const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-3' : 'grid-cols-4');
-        const idleTreatmentButtons = tags.map((tag) => `
-          <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-            class="idle-treatment-btn compact-btn w-full h-full min-h-[26px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-[11px] sm:text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-tight truncate px-0.5">
-            ${tag.icon ? `<span class="hidden lg:inline">${escapeHtml(tag.icon)}</span>` : ''}<span class="truncate">${escapeHtml(tag.key)}</span>
-          </button>
-        `).join('');
-
-        return `
-          <div class="flex-1 min-h-0 overflow-hidden flex flex-col justify-between gap-1 sm:gap-1.5">
-            <div class="flex items-center justify-between gap-1 shrink-0">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
-                  ${escapeHtml(bed.name)}
-                </span>
-                <span class="compact-hide hidden sm:inline-block bg-slate-100 text-slate-500 border-slate-200 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
-                  空床
-                </span>
-              </div>
-              <span class="hidden sm:inline text-[9px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap">
-                選治療開始等候
-              </span>
-            </div>
-            <div class="idle-treatment-grid flex-1 min-h-0 grid ${idleColsClass} gap-1 sm:gap-1.5">
-              ${idleTreatmentButtons}
-            </div>
-          </div>
-        `;
-      }
 
       // 2. 等候中
       if (bed.status === 'waiting') {
         return `
-          <div class="bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
+          <div class="compact-active-top bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
             <div class="bed-head-row flex items-center justify-between gap-1 shrink-0">
               <div class="bed-name-group flex items-center gap-1.5 min-w-0">
                 <span class="bed-name-badge bg-amber-500 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
@@ -1129,7 +1152,7 @@
       // 3. 留針時間到（超時警示）
       if (bed.status === 'needling' && isOvertime) {
         return `
-          <div class="flex-1 min-h-0 flex flex-col justify-between gap-1">
+          <div class="compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1">
             <div class="bed-top-wrap flex flex-col gap-1 shrink-0">
               <div class="bed-head-row flex items-center justify-between gap-1">
                 <div class="bed-name-group flex items-center gap-1.5 min-w-0">
@@ -1182,7 +1205,7 @@
       }).join('');
 
       return `
-        <div class="flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-1">
+        <div class="compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1.5 sm:gap-1">
           <div class="bed-top-wrap flex flex-col gap-1 shrink-0">
             <div class="bed-head-row flex items-center justify-between gap-1">
               <div class="bed-name-group flex items-center gap-1.5 min-w-0">
@@ -1201,15 +1224,23 @@
             <div class="bed-timer-box">
               <div class="bed-timer-pill flex items-center justify-center sm:justify-between bg-cyan-50/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 border border-cyan-200/80">
                 <span class="compact-hide hidden sm:inline text-[10px] sm:text-xs font-bold text-[#0d4456]">剩餘</span>
+                <button data-action="adjust" data-id="${bed.id}" data-delta-sec="-30" type="button"
+                  class="compact-inline-flex compact-inline-adjust hidden items-center justify-center bg-rose-100/90 hover:bg-rose-200 text-rose-700 border border-rose-300/80 transition active:scale-95 tabular-nums shrink-0">
+                  -30s
+                </button>
                 <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-[#125B73] tabular-nums font-mono leading-none" data-remain-display="${bed.id}">
                   ${formatMMSS(timing.remainingSec)}
                 </span>
+                <button data-action="adjust" data-id="${bed.id}" data-delta-sec="30" type="button"
+                  class="compact-inline-flex compact-inline-adjust hidden items-center justify-center bg-cyan-200/80 hover:bg-cyan-300 text-[#0d4456] border border-cyan-400/70 transition active:scale-95 tabular-nums shrink-0">
+                  +30s
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- 倒數即時加減微調按鈕（手機直向為寬敞 2 欄，橫放與桌機為單排） -->
-          <div class="adjust-btn-grid grid gap-1.5 sm:gap-1 shrink-0" style="--cols: ${adjustList.length};">
+          <!-- 倒數即時加減微調按鈕（直向與桌機顯示完整自訂列表，橫放時改由上方 -30s/+30s 取代） -->
+          <div class="compact-hide adjust-btn-grid grid gap-1.5 sm:gap-1 shrink-0" style="--cols: ${adjustList.length};">
             ${adjustButtonsHTML}
           </div>
 
@@ -1239,9 +1270,8 @@
       const card = document.createElement('div');
       card.dataset.bedCard = bed.id;
       card.dataset.cardState = `${bed.status}-${isOvertime ? 'over' : 'normal'}`;
-      card.className = `${cardClass} compact-card rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
 
-      // 自訂快速留針時間按鈕列（加大手機直向點擊高度，減少誤觸）
+      // 自訂快速留針時間按鈕列
       const presets = state.presetMinutes.length > 0 ? state.presetMinutes : DEFAULT_PRESET_MINUTES;
       const presetButtons = presets.map((min) => {
         const isActive = bed.status === 'needling' && Number(bed.targetMinutes) === Number(min);
@@ -1250,16 +1280,57 @@
           : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/35';
         return `
           <button data-action="preset" data-id="${bed.id}" data-min="${min}" type="button"
-            class="${btnStyle} compact-btn py-1 sm:py-1 lg:py-1.5 px-0.5 rounded-md sm:rounded-lg border text-[11px] sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap">
+            class="${btnStyle} compact-btn compact-preset-btn py-1.5 sm:py-1.5 lg:py-2 px-0.5 rounded-md sm:rounded-lg border text-xs sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap">
             ${min}m
           </button>
         `;
       }).join('');
 
-      // 非空床時，在中間保留自訂治療方式（方便複選或隨時修改）
-      const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
       const tags = state.clinicalTags.length > 0 ? state.clinicalTags : DEFAULT_CLINICAL_TAGS;
-      const tagRowHTML = bed.status === 'idle' ? '' : `
+
+      // 空床專屬結構：直式與桌機為「床號 → 治療 → 時間」；橫式自動用 CSS Grid 將時間上拉至床號旁，下方治療按鈕放大
+      if (bed.status === 'idle') {
+        card.className = `${cardClass} compact-card compact-card-idle rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
+        const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
+        const idleTreatmentButtons = tags.map((tag) => `
+          <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
+            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-tight truncate px-1">
+            ${tag.icon ? `<span class="hidden lg:inline">${escapeHtml(tag.icon)}</span>` : ''}<span class="truncate">${escapeHtml(tag.key)}</span>
+          </button>
+        `).join('');
+
+        card.innerHTML = `
+          <div class="idle-head flex items-center justify-between gap-1 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
+                ${escapeHtml(bed.name)}
+              </span>
+              <span class="compact-hide hidden sm:inline-block bg-slate-100 text-slate-500 border-slate-200 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
+                空床
+              </span>
+            </div>
+            <span class="compact-hide hidden sm:inline text-[9px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap">
+              選治療開始等候
+            </span>
+          </div>
+          <div class="idle-treatments flex-1 min-h-0 flex flex-col">
+            <div class="idle-treatment-grid flex-1 min-h-0 grid ${idleColsClass} gap-1 sm:gap-1.5">
+              ${idleTreatmentButtons}
+            </div>
+          </div>
+          <div class="idle-presets pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0">
+            <div class="preset-btn-grid grid gap-1.5 sm:gap-1.5" style="--cols: ${presets.length};">
+              ${presetButtons}
+            </div>
+          </div>
+        `;
+        return card;
+      }
+
+      // 非空床（等候中／留針中／時間到）
+      card.className = `${cardClass} compact-card rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
+      const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
+      const tagRowHTML = `
         <div class="active-tag-grid grid gap-1" style="--cols: ${tags.length};">
           ${tags.map((tag) => {
             const selected = activeTags.includes(tag.key);
@@ -1268,7 +1339,7 @@
               : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
             return `
               <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-                class="${tagStyle} compact-btn py-1 px-0.5 rounded-md border text-[10px] sm:text-[10px] lg:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-tight whitespace-nowrap">
+                class="${tagStyle} compact-btn compact-tag-btn py-1 px-0.5 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-tight whitespace-nowrap">
                 ${tag.icon ? `<span class="hidden xl:inline">${escapeHtml(tag.icon)}</span>` : ''}<span>${escapeHtml(tag.key)}</span>
               </button>
             `;
@@ -1277,15 +1348,12 @@
       `;
 
       card.innerHTML = `
-        ${buildTopAndTimerHTML(bed, timing)}
-        <div class="compact-controls flex flex-col gap-1.5 sm:gap-1 lg:gap-1.5 pt-1.5 sm:pt-1 border-t border-slate-100 shrink-0">
+        ${buildActiveTopHTML(bed, timing)}
+        <div class="compact-active-controls flex flex-col gap-1.5 sm:gap-1.5 lg:gap-2 pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0">
           ${tagRowHTML}
-          <div class="preset-btn-grid grid gap-1.5 sm:gap-1" style="--cols: ${presets.length};">
+          <div class="preset-btn-grid grid gap-1.5 sm:gap-1.5" style="--cols: ${presets.length};">
             ${presetButtons}
           </div>
-          <input type="text" data-note-input="${bed.id}" value="${escapeHtml(bed.note || '')}"
-            placeholder="備註（姓氏／部位）"
-            class="compact-input w-full px-2 py-1 sm:py-1 text-[10px] sm:text-xs rounded-md sm:rounded-lg border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]/40 select-text" />
         </div>
       `;
 
@@ -1296,27 +1364,11 @@
       const grid = document.getElementById('board-grid');
       if (!grid) return;
 
-      // 記錄目前正在輸入備註的焦點，避免遠端同步重繪打斷打字
-      const activeEl = document.activeElement;
-      const focusedBedId = activeEl && activeEl.dataset ? activeEl.dataset.noteInput : null;
-      const selectionStart = focusedBedId ? activeEl.selectionStart : null;
-      const selectionEnd = focusedBedId ? activeEl.selectionEnd : null;
-
       const beds = getSortedBeds();
       grid.innerHTML = '';
       beds.forEach((bed) => {
         grid.appendChild(createBedCardElement(bed));
       });
-
-      if (focusedBedId) {
-        const restored = grid.querySelector(`input[data-note-input="${focusedBedId}"]`);
-        if (restored) {
-          restored.focus();
-          if (selectionStart !== null && selectionEnd !== null) {
-            try { restored.setSelectionRange(selectionStart, selectionEnd); } catch (_) {}
-          }
-        }
-      }
     }
 
     // ==================== 每秒更新倒數與超時播報 ====================
@@ -1509,27 +1561,6 @@
           else if (action === 'adjust') adjustNeedlingTime(bedId, Number(btn.dataset.deltaSec));
           else if (action === 'clear') clearBed(bedId);
           else if (action === 'tag') toggleTag(bedId, btn.dataset.tag);
-        });
-
-        grid.addEventListener('input', (e) => {
-          const input = e.target.closest('input[data-note-input]');
-          if (!input) return;
-          handleNoteChange(input.dataset.noteInput, input.value, false);
-        });
-
-        grid.addEventListener('change', (e) => {
-          const input = e.target.closest('input[data-note-input]');
-          if (!input) return;
-          handleNoteChange(input.dataset.noteInput, input.value, true);
-        });
-
-        grid.addEventListener('keydown', (e) => {
-          const input = e.target.closest('input[data-note-input]');
-          if (!input) return;
-          if (e.key === 'Enter') {
-            handleNoteChange(input.dataset.noteInput, input.value, true);
-            input.blur();
-          }
         });
       }
 
