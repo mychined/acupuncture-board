@@ -75,9 +75,22 @@
         gap: 0.25rem !important;
       }
       .compact-card {
-        padding: 0.22rem 0.35rem !important;
-        gap: 0.14rem !important;
+        padding: 0.18rem 0.3rem !important;
+        gap: 0.1rem !important;
         border-radius: 0.6rem !important;
+      }
+      /* 橫放時空床的 6 種治療方式自動改為單排 6 欄，徹底避免兩排高度溢出重疊 */
+      .idle-treatment-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        grid-template-rows: 1fr !important;
+        gap: 0.15rem !important;
+      }
+      .idle-treatment-btn {
+        min-height: 0 !important;
+        padding: 0.12rem 0.05rem !important;
+        font-size: 10px !important;
+        line-height: 1.1 !important;
+        border-radius: 0.35rem !important;
       }
       /* 頂部床號、倒數時間與清床鈕合併為同一橫排 */
       .bed-top-wrap {
@@ -122,24 +135,25 @@
         border-radius: 0.375rem !important;
       }
       .compact-timer-text {
-        font-size: 0.9rem !important;
-        line-height: 1.1 !important;
+        font-size: 0.88rem !important;
+        line-height: 1.05 !important;
       }
       .compact-controls {
-        padding-top: 0.12rem !important;
-        gap: 0.12rem !important;
+        border-top: none !important;
+        padding-top: 0 !important;
+        gap: 0.1rem !important;
       }
       .compact-btn {
-        padding-top: 0.12rem !important;
-        padding-bottom: 0.12rem !important;
-        font-size: 10px !important;
-        line-height: 1.1 !important;
+        padding-top: 0.1rem !important;
+        padding-bottom: 0.1rem !important;
+        font-size: 9.5px !important;
+        line-height: 1.05 !important;
         border-radius: 0.35rem !important;
       }
       .compact-input {
-        padding: 0.08rem 0.35rem !important;
-        font-size: 10px !important;
-        line-height: 1.2 !important;
+        padding: 0.06rem 0.3rem !important;
+        font-size: 9.5px !important;
+        line-height: 1.15 !important;
         border-radius: 0.35rem !important;
       }
       .compact-progress {
@@ -154,17 +168,17 @@
   <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30">
     <div class="compact-header max-w-7xl mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
       <!-- 左側：標題、同步燈號與校準時鐘 -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
+        <div class="hidden sm:flex w-8 h-8 rounded-lg bg-white/15 items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
           </svg>
         </div>
-        <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-wide whitespace-nowrap">針灸床動態看板</h1>
-          <div class="flex items-center gap-1.5 text-[11px] sm:text-xs text-cyan-100/90 whitespace-nowrap">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
+          <h1 class="text-xs sm:text-base lg:text-lg font-extrabold tracking-wide truncate">針灸床動態看板</h1>
+          <div class="flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-            <span id="sync-text" class="truncate max-w-[110px] sm:max-w-none">連線中...</span>
+            <span id="sync-text" class="truncate max-w-[85px] sm:max-w-none">連線中...</span>
             <span class="text-white/30">|</span>
             <span id="live-clock" class="font-mono font-semibold tabular-nums">--:--:--</span>
           </div>
@@ -310,13 +324,14 @@
     // 快速留針時間（分鐘）
     const PRESET_MINUTES = [4.5, 9.5, 14.5, 25];
 
-    // 5 個快速輔助標記
+    // 6 個快速治療方式（空床點選即開始計算等候時間）
     const CLINICAL_TAGS = [
       { key: '針灸', icon: '🪡', activeClass: 'bg-teal-100 text-teal-800 border-teal-400 shadow-xs' },
       { key: '敷貼', icon: '🩹', activeClass: 'bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs' },
       { key: '美顏', icon: '✨', activeClass: 'bg-pink-100 text-pink-800 border-pink-400 shadow-xs' },
       { key: '拔罐', icon: '🔴', activeClass: 'bg-rose-100 text-rose-800 border-rose-400 shadow-xs' },
-      { key: '灸',   icon: '🔥', activeClass: 'bg-orange-100 text-orange-800 border-orange-400 shadow-xs' }
+      { key: '灸',   icon: '🔥', activeClass: 'bg-orange-100 text-orange-800 border-orange-400 shadow-xs' },
+      { key: '其他', icon: '📝', activeClass: 'bg-violet-100 text-violet-800 border-violet-400 shadow-xs' }
     ];
 
     // ==================== 應用程式狀態 ====================
@@ -617,50 +632,69 @@
         // 每 5 分鐘重新校時一次
         setInterval(syncServerClock, 5 * 60 * 1000);
 
-        // 監聽所有床位即時變化（不使用複雜查詢）
+        // 防呆保護：若 3 秒內尚未收到雲端床位資料，先顯示預設 6 床避免空白畫面
+        setTimeout(() => {
+          if (Object.keys(state.beds).length === 0) {
+            initLocalDefaultBeds();
+          }
+        }, 3000);
+
+        // 監聽所有床位即時變化（開啟 includeMetadataChanges，確保快取略過後雲端空集合仍會觸發第二次回呼）
         onSnapshot(
           getBedsCollectionRef(),
+          { includeMetadataChanges: true },
           async (snapshot) => {
-            const incoming = {};
-            snapshot.forEach((docSnap) => {
-              if (docSnap.id === '_clock_sync') return; // 略過校時輔助文件
-              const data = docSnap.data();
-              incoming[docSnap.id] = {
-                ...createEmptyBed(docSnap.id, data.name || docSnap.id, data.order ?? 99),
-                ...data,
-                id: docSnap.id
-              };
-            });
+            try {
+              const incoming = {};
+              snapshot.forEach((docSnap) => {
+                if (docSnap.id === '_clock_sync') return; // 略過校時輔助文件
+                const data = docSnap.data();
+                incoming[docSnap.id] = {
+                  ...createEmptyBed(docSnap.id, data.name || docSnap.id, data.order ?? 99),
+                  ...data,
+                  id: docSnap.id
+                };
+              });
 
-            // 若資料來自本機快取且尚未載入床位（例如剛寫入 _clock_sync），直接略過等待雲端回傳，避免誤清空
-            if (Object.keys(incoming).length === 0 && snapshot.metadata.fromCache) {
-              return;
-            }
+              // 若資料來自本機快取且尚未載入床位（例如剛寫入 _clock_sync），先略過等待雲端回傳，避免誤清空
+              if (Object.keys(incoming).length === 0 && snapshot.metadata.fromCache) {
+                return;
+              }
 
-            // 僅在確定來自雲端且資料庫完全無床位時，才逐一確認並初始化預設 6 床（絕不覆蓋已存在的床位）
-            if (Object.keys(incoming).length === 0 && !snapshot.metadata.fromCache && !state.hasAutoSeeded) {
-              state.hasAutoSeeded = true;
-              for (const b of DEFAULT_BEDS) {
-                const ref = getBedDocRef(b.id);
-                const existing = await getDoc(ref);
-                if (!existing.exists()) {
-                  const empty = createEmptyBed(b.id, b.name, b.order);
-                  incoming[b.id] = empty;
-                  await setDoc(ref, empty);
-                } else {
-                  const data = existing.data();
-                  incoming[b.id] = {
-                    ...createEmptyBed(b.id, data.name || b.name, data.order ?? b.order),
-                    ...data,
-                    id: b.id
-                  };
+              // 僅在確定來自雲端且資料庫完全無床位時，才逐一確認並初始化預設 6 床（絕不覆蓋已存在的床位）
+              if (Object.keys(incoming).length === 0 && !snapshot.metadata.fromCache && !state.hasAutoSeeded) {
+                state.hasAutoSeeded = true;
+                for (const b of DEFAULT_BEDS) {
+                  const ref = getBedDocRef(b.id);
+                  const existing = await getDoc(ref);
+                  if (!existing.exists()) {
+                    const empty = createEmptyBed(b.id, b.name, b.order);
+                    incoming[b.id] = empty;
+                    await setDoc(ref, empty);
+                  } else {
+                    const data = existing.data();
+                    incoming[b.id] = {
+                      ...createEmptyBed(b.id, data.name || b.name, data.order ?? b.order),
+                      ...data,
+                      id: b.id
+                    };
+                  }
                 }
               }
-            }
 
-            state.beds = incoming;
-            renderAllCards();
-            renderManageBedsList();
+              if (Object.keys(incoming).length > 0) {
+                state.beds = incoming;
+                renderAllCards();
+                renderManageBedsList();
+              } else if (Object.keys(state.beds).length === 0) {
+                initLocalDefaultBeds();
+              }
+            } catch (cbErr) {
+              console.error('同步資料處理異常:', cbErr);
+              if (Object.keys(state.beds).length === 0) {
+                initLocalDefaultBeds();
+              }
+            }
           },
           (err) => {
             console.error('即時監聽錯誤:', err);
@@ -750,15 +784,29 @@
     async function toggleTag(bedId, tagKey) {
       const bed = state.beds[bedId];
       if (!bed) return;
+      const now = getSyncedNow();
       const currentTags = Array.isArray(bed.tags) ? [...bed.tags] : [];
       const idx = currentTags.indexOf(tagKey);
       if (idx >= 0) currentTags.splice(idx, 1);
       else currentTags.push(tagKey);
 
+      // 空床狀態點選任一治療方式，直接標記並開始計算等候時間
+      if (bed.status === 'idle') {
+        await saveBedToCloud({
+          ...bed,
+          status: 'waiting',
+          waitingStartAt: now,
+          needlingStartAt: null,
+          tags: currentTags.length > 0 ? currentTags : [tagKey],
+          updatedAt: now
+        });
+        return;
+      }
+
       await saveBedToCloud({
         ...bed,
         tags: currentTags,
-        updatedAt: getSyncedNow()
+        updatedAt: now
       });
     }
 
@@ -792,12 +840,19 @@
     function buildTopAndTimerHTML(bed, timing) {
       const isOvertime = timing.isOvertime;
 
-      // 1. 空床
+      // 1. 空床：中間直接顯示 6 種治療方式，點選即開始計算等候時間
       if (bed.status === 'idle') {
+        const idleTreatmentButtons = CLINICAL_TAGS.map((tag) => `
+          <button data-action="tag" data-id="${bed.id}" data-tag="${tag.key}" type="button"
+            class="idle-treatment-btn compact-btn w-full h-full min-h-[26px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-[11px] sm:text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-tight">
+            <span class="hidden lg:inline">${tag.icon}</span><span>${tag.key}</span>
+          </button>
+        `).join('');
+
         return `
-          <div class="bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
-            <div class="bed-head-row flex items-center justify-between gap-1 shrink-0">
-              <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+          <div class="flex-1 min-h-0 overflow-hidden flex flex-col justify-between gap-1 sm:gap-1.5">
+            <div class="flex items-center justify-between gap-1 shrink-0">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                   ${escapeHtml(bed.name)}
                 </span>
@@ -805,13 +860,12 @@
                   空床
                 </span>
               </div>
+              <span class="text-[9px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap">
+                選治療開始等候
+              </span>
             </div>
-            <div class="bed-timer-box flex-1 min-h-0 flex items-center">
-              <button data-action="wait" data-id="${bed.id}" type="button"
-                class="bed-wait-btn w-full h-full min-h-[34px] rounded-lg sm:rounded-xl border-2 border-dashed border-slate-300 hover:border-amber-400 hover:bg-amber-50/70 text-slate-500 hover:text-amber-700 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1 active:scale-95">
-                <span class="compact-hide">＋ 病人上床（開始等候）</span>
-                <span class="compact-show hidden">＋ 開始等候</span>
-              </button>
+            <div class="idle-treatment-grid flex-1 min-h-0 grid grid-cols-3 grid-rows-2 gap-1 sm:gap-1.5">
+              ${idleTreatmentButtons}
             </div>
           </div>
         `;
@@ -989,30 +1043,32 @@
 
       const gridCols = (bed.status === 'needling' && !isOvertime) ? 'grid-cols-5' : 'grid-cols-4';
 
-      // 5 個快速輔助標記固定單排 5 欄
+      // 非空床時，在中間保留 6 種治療方式（方便複選或隨時修改）；空床時已顯示在卡片中央故不重複顯示
       const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
-      const tagButtons = CLINICAL_TAGS.map((tag) => {
-        const selected = activeTags.includes(tag.key);
-        const tagStyle = selected
-          ? tag.activeClass
-          : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
-        return `
-          <button data-action="tag" data-id="${bed.id}" data-tag="${tag.key}" type="button"
-            class="${tagStyle} compact-btn py-0.5 sm:py-1 px-0.5 rounded-md border text-[9px] sm:text-[10px] lg:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 truncate leading-tight">
-            <span class="hidden lg:inline">${tag.icon}</span><span>${tag.key}</span>
-          </button>
-        `;
-      }).join('');
+      const tagRowHTML = bed.status === 'idle' ? '' : `
+        <div class="grid grid-cols-6 gap-0.5 sm:gap-1">
+          ${CLINICAL_TAGS.map((tag) => {
+            const selected = activeTags.includes(tag.key);
+            const tagStyle = selected
+              ? tag.activeClass
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+            return `
+              <button data-action="tag" data-id="${bed.id}" data-tag="${tag.key}" type="button"
+                class="${tagStyle} compact-btn py-0.5 sm:py-1 px-0.5 rounded-md border text-[9px] sm:text-[10px] lg:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 truncate leading-tight">
+                <span class="hidden xl:inline">${tag.icon}</span><span>${tag.key}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
 
       card.innerHTML = `
         ${buildTopAndTimerHTML(bed, timing)}
         <div class="compact-controls flex flex-col gap-1 lg:gap-1.5 pt-1 border-t border-slate-100 shrink-0">
+          ${tagRowHTML}
           <div class="grid ${gridCols} gap-1">
             ${presetButtons}
             ${addFiveBtn}
-          </div>
-          <div class="grid grid-cols-5 gap-1">
-            ${tagButtons}
           </div>
           <input type="text" data-note-input="${bed.id}" value="${escapeHtml(bed.note || '')}"
             placeholder="備註（姓氏／部位）"
