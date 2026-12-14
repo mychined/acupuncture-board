@@ -157,7 +157,7 @@
         padding: 0.15rem 0.1rem !important;
         font-size: 14.5px !important;
         font-weight: 800 !important;
-        line-height: 1.15 !important;
+        line-height: 1.25 !important;
         border-radius: 0.5rem !important;
       }
 
@@ -192,10 +192,10 @@
       .waiting-pending-btn {
         width: auto !important;
         flex: 0 0 auto !important;
-        padding: 0.2rem 0.35rem !important;
+        padding: 0.2rem 0.4rem !important;
         font-size: 11px !important;
         font-weight: 800 !important;
-        line-height: 1.1 !important;
+        line-height: 1.15 !important;
         border-radius: 0.45rem !important;
         white-space: nowrap !important;
       }
@@ -204,7 +204,7 @@
         padding: 0.25rem 0.5rem !important;
         font-size: 12.5px !important;
         font-weight: 800 !important;
-        line-height: 1.1 !important;
+        line-height: 1.15 !important;
         border-radius: 0.45rem !important;
         display: inline-flex !important;
         align-items: center !important;
@@ -257,7 +257,7 @@
         height: 100% !important;
         padding-top: 0.15rem !important;
         padding-bottom: 0.15rem !important;
-        line-height: 1.1 !important;
+        line-height: 1.2 !important;
         border-radius: 0.45rem !important;
         display: flex !important;
         align-items: center !important;
@@ -276,11 +276,11 @@
       }
     }
 
-    /* 桌電與診所大螢幕（寬度 >= 1024px 且高度 >= 600px）：全面放大字體、倒數數字與按鈕 */
+    /* 桌電與診所大螢幕（寬度 >= 1024px 且高度 >= 600px）：全面放大字體且保留充足行高避免中文字被裁切 */
     @media (min-width: 1024px) and (min-height: 600px) {
       .desktop-title {
         font-size: 1.45rem !important;
-        line-height: 1.2 !important;
+        line-height: 1.25 !important;
       }
       .desktop-status {
         font-size: 0.95rem !important;
@@ -291,6 +291,7 @@
       }
       .bed-name-badge {
         font-size: 1.45rem !important;
+        line-height: 1.25 !important;
         padding: 0.42rem 0.85rem !important;
         border-radius: 0.65rem !important;
       }
@@ -310,7 +311,7 @@
       }
       .compact-timer-text {
         font-size: 3.1rem !important;
-        line-height: 1 !important;
+        line-height: 1.05 !important;
       }
       .idle-hint-text {
         font-size: 0.9rem !important;
@@ -324,7 +325,7 @@
       .compact-tag-btn {
         font-size: 0.88rem !important;
         font-weight: 700 !important;
-        line-height: 1.35 !important;
+        line-height: 1.4 !important;
         padding-top: 0.42rem !important;
         padding-bottom: 0.42rem !important;
       }
@@ -350,6 +351,7 @@
       }
       .waiting-pending-btn {
         font-size: 1.05rem !important;
+        line-height: 1.35 !important;
         padding: 0.5rem 0.75rem !important;
       }
       .compact-progress {
@@ -381,7 +383,7 @@
 </head>
 <body class="h-[100dvh] overflow-hidden flex flex-col select-none">
 
-  <!-- ==================== 頂部精簡控制列（無四格統計視窗，最大化看板空間） ==================== -->
+  <!-- ==================== 頂部精簡控制列 ==================== -->
   <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30">
     <div class="compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
       <!-- 左側：標題、同步燈號與校準時鐘 -->
@@ -402,8 +404,14 @@
         </div>
       </div>
 
-      <!-- 右側：功能操作按鈕 -->
+      <!-- 右側：功能操作按鈕（含洗衣機／消毒鍋 40 分鐘倒數） -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btn-appliance-timer" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 border border-sky-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+          <span id="appliance-icon">🫧</span>
+          <span id="appliance-label" class="hidden sm:inline">洗衣/消毒</span>
+          <span id="appliance-short-label" class="sm:hidden">洗衣</span>
+        </button>
         <button id="btn-voice-toggle" type="button"
           class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1">
           <span id="voice-icon">🔊</span>
@@ -572,6 +580,70 @@
     </div>
   </div>
 
+  <!-- ==================== 晚上 8:30 洗衣服自動提醒彈窗 ==================== -->
+  <div id="modal-laundry-reminder" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border-2 border-amber-400">
+      <div class="p-5 text-center space-y-2.5">
+        <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-3xl">🧺</div>
+        <h3 class="text-lg font-black text-slate-800">晚上 8:30 提醒</h3>
+        <p class="text-sm text-slate-600 font-semibold">現在已經晚上 8:30 了，記得洗衣服喔！</p>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
+        <button id="btn-close-laundry-reminder" type="button"
+          class="py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition">
+          知道了
+        </button>
+        <button id="btn-laundry-start-timer" type="button"
+          class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">
+          🫧 倒數 40 分
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 洗衣機／消毒鍋 40 分鐘倒數結束提醒彈窗 ==================== -->
+  <div id="modal-appliance-done" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border-2 border-red-500">
+      <div class="p-5 text-center space-y-2.5">
+        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center text-3xl animate-bounce">🫧</div>
+        <h3 class="text-lg font-black text-red-600">洗衣機／消毒鍋時間到了！</h3>
+        <p class="text-sm text-slate-600 font-semibold">40 分鐘倒數已完成，請記得前往處理。</p>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200">
+        <button id="btn-ack-appliance-done" type="button"
+          class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold transition active:scale-95">
+          ✓ 確認並關閉提醒
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 洗衣機／消毒鍋倒數中操作彈窗（避免誤觸取消） ==================== -->
+  <div id="modal-appliance-control" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="p-5 text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-600 mx-auto flex items-center justify-center text-2xl">🫧</div>
+        <h3 class="text-base font-extrabold text-slate-800">洗衣機／消毒鍋倒數中</h3>
+        <p class="text-2xl font-black text-sky-700 font-mono tabular-nums" id="appliance-modal-remain">40:00</p>
+        <p class="text-xs text-slate-500">可選擇重新計算 40 分鐘，或取消本次倒數。</p>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2">
+        <button id="btn-appliance-keep" type="button"
+          class="py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">
+          繼續倒數
+        </button>
+        <button id="btn-appliance-restart" type="button"
+          class="py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition">
+          重設 40 分
+        </button>
+        <button id="btn-appliance-cancel" type="button"
+          class="py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs sm:text-sm font-bold transition">
+          取消倒數
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 主應用程式邏輯（含 Firebase 即時多人同步與自動校時） ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -649,12 +721,17 @@
       'bg-amber-100 text-amber-800 border-amber-400 shadow-xs'
     ];
 
+    const APPLIANCE_DURATION_SEC = 40 * 60; // 40 分鐘（2400 秒）
+
     // ==================== 應用程式狀態 ====================
     const state = {
       beds: {},           // { [bedId]: BedObject }
       clinicalTags: DEFAULT_CLINICAL_TAGS.map((t) => ({ ...t })),
       presetMinutes: [...DEFAULT_PRESET_MINUTES],
       adjustSeconds: [...DEFAULT_ADJUST_SECONDS],
+      applianceTimer: { status: 'idle', startAt: null, durationSec: APPLIANCE_DURATION_SEC },
+      announcedApplianceKey: null,  // 已提醒過的洗衣機／消毒鍋倒數 key
+      lastLaundryAlertDate: null,   // 已跳出過晚上 8:30 洗衣服提醒的日期（YYYY-MM-DD）
       voiceEnabled: true,
       announcedOvertime: new Set(), // 已語音播報過的超時 key
       clockOffsetMs: 0,   // 雲端伺服器時間 - 本機時間（消除電腦與手機時差）
@@ -895,7 +972,6 @@
       }
     }
 
-    // 將自訂治療項目同步儲存至雲端（與床位共用同一個集合，不需修改 Firebase 規則）
     async function saveTagsToCloud(tags) {
       state.clinicalTags = tags;
       renderAllCards();
@@ -912,7 +988,6 @@
       }
     }
 
-    // 將自訂預設時間同步儲存至雲端（與床位共用同一個集合，不需修改 Firebase 規則）
     async function savePresetMinutesToCloud(minutesList) {
       state.presetMinutes = minutesList;
       renderAllCards();
@@ -929,7 +1004,6 @@
       }
     }
 
-    // 將自訂加減微調時間同步儲存至雲端
     async function saveAdjustSecondsToCloud(secondsList) {
       state.adjustSeconds = secondsList;
       renderAllCards();
@@ -944,6 +1018,103 @@
       } catch (err) {
         console.error('加減時間同步失敗:', err);
       }
+    }
+
+    async function saveApplianceTimerToCloud(timerData) {
+      state.applianceTimer = { ...timerData };
+      updateApplianceButtonUI();
+
+      if (!state.isCloudSynced || !state.db || !state.user) return;
+      try {
+        await setDoc(getBedDocRef('_appliance_timer'), {
+          ...timerData,
+          updatedAt: getSyncedNow()
+        });
+      } catch (err) {
+        console.error('洗衣機／消毒鍋計時同步失敗:', err);
+      }
+    }
+
+    // ==================== 洗衣機／消毒鍋與 20:30 提醒邏輯 ====================
+    function getApplianceRemainingSec() {
+      const t = state.applianceTimer;
+      if (!t || t.status !== 'running' || !t.startAt) return null;
+      const duration = Number(t.durationSec) || APPLIANCE_DURATION_SEC;
+      const elapsed = Math.floor((getSyncedNow() - t.startAt) / 1000);
+      return Math.max(0, duration - elapsed);
+    }
+
+    function updateApplianceButtonUI() {
+      const btn = document.getElementById('btn-appliance-timer');
+      const icon = document.getElementById('appliance-icon');
+      const label = document.getElementById('appliance-label');
+      const shortLabel = document.getElementById('appliance-short-label');
+      const modalRemain = document.getElementById('appliance-modal-remain');
+      if (!btn || !icon || !label || !shortLabel) return;
+
+      const remain = getApplianceRemainingSec();
+      if (remain === null) {
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 border border-sky-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap';
+        icon.textContent = '🫧';
+        label.textContent = '洗衣/消毒';
+        shortLabel.textContent = '洗衣';
+        return;
+      }
+
+      if (remain <= 0) {
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 border border-red-300 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap animate-pulse';
+        icon.textContent = '🔔';
+        label.textContent = '洗衣/消毒 時間到';
+        shortLabel.textContent = '時間到';
+        if (modalRemain) modalRemain.textContent = '00:00';
+      } else {
+        const formatted = formatMMSS(remain);
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-cyan-500/95 hover:bg-cyan-400 border border-cyan-200/60 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap font-mono tabular-nums';
+        icon.textContent = '🫧';
+        label.textContent = formatted;
+        shortLabel.textContent = formatted;
+        if (modalRemain) modalRemain.textContent = formatted;
+      }
+    }
+
+    async function startApplianceTimer() {
+      const now = getSyncedNow();
+      state.announcedApplianceKey = null;
+      await saveApplianceTimerToCloud({
+        status: 'running',
+        startAt: now,
+        durationSec: APPLIANCE_DURATION_SEC
+      });
+      showToast('已開始洗衣機／消毒鍋 40 分鐘倒數', 'success');
+    }
+
+    async function resetApplianceTimer() {
+      const modalDone = document.getElementById('modal-appliance-done');
+      if (modalDone) {
+        modalDone.classList.add('hidden');
+        modalDone.classList.remove('flex');
+      }
+      await saveApplianceTimerToCloud({
+        status: 'idle',
+        startAt: null,
+        durationSec: APPLIANCE_DURATION_SEC
+      });
+    }
+
+    function openLaundryReminderModal() {
+      const modal = document.getElementById('modal-laundry-reminder');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      speakText('晚上八點半了，提醒您記得洗衣服');
+    }
+
+    function openApplianceDoneModal() {
+      const modal = document.getElementById('modal-appliance-done');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      speakText('洗衣機、消毒鍋 40 分鐘時間到了，請記得處理');
     }
 
     // 雲端伺服器自動校時：利用 Firestore serverTimestamp 修正電腦與手機系統時差
@@ -991,7 +1162,6 @@
         const db = getFirestore(app);
         state.db = db;
 
-        // 依規範先完成身分驗證再存取 Firestore
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           state.user = cred.user;
@@ -1014,7 +1184,6 @@
           }
         }, 3000);
 
-        // 監聽所有床位與設定即時變化
         onSnapshot(
           getBedsCollectionRef(),
           { includeMetadataChanges: true },
@@ -1053,6 +1222,25 @@
                   }
                   return;
                 }
+                if (docSnap.id === '_appliance_timer') {
+                  const apData = docSnap.data();
+                  if (apData && (apData.status === 'running' || apData.status === 'idle')) {
+                    state.applianceTimer = {
+                      status: apData.status,
+                      startAt: apData.startAt || null,
+                      durationSec: Number(apData.durationSec) || APPLIANCE_DURATION_SEC
+                    };
+                    if (apData.status === 'idle') {
+                      const modalDone = document.getElementById('modal-appliance-done');
+                      if (modalDone) {
+                        modalDone.classList.add('hidden');
+                        modalDone.classList.remove('flex');
+                      }
+                    }
+                    updateApplianceButtonUI();
+                  }
+                  return;
+                }
                 const data = docSnap.data();
                 incoming[docSnap.id] = {
                   ...createEmptyBed(docSnap.id, data.name || docSnap.id, data.order ?? 99),
@@ -1074,12 +1262,10 @@
                 renderManageAdjustList();
               }
 
-              // 若資料來自本機快取且尚未載入床位，先略過等待雲端回傳，避免誤清空
               if (Object.keys(incoming).length === 0 && snapshot.metadata.fromCache) {
                 return;
               }
 
-              // 僅在確定來自雲端且資料庫完全無床位時，才逐一確認並初始化預設 6 床
               if (Object.keys(incoming).length === 0 && !snapshot.metadata.fromCache && !state.hasAutoSeeded) {
                 state.hasAutoSeeded = true;
                 for (const b of DEFAULT_BEDS) {
@@ -1185,7 +1371,6 @@
       const bed = state.beds[bedId];
       if (!bed || bed.status !== 'needling') return;
       const currentTargetSec = Math.round(Number(bed.targetMinutes || 14.5) * 60);
-      // 最低保留 30 秒，避免倒數變成負數
       const nextSec = Math.max(30, currentTargetSec + Number(deltaSec));
       const nextTargetMinutes = Math.round((nextSec / 60) * 100) / 100;
       const updated = {
@@ -1221,7 +1406,6 @@
       if (idx >= 0) currentTags.splice(idx, 1);
       else currentTags.push(tagKey);
 
-      // 空床狀態點選任一治療方式，直接標記並立即開始計算等候時間
       if (bed.status === 'idle') {
         await saveBedToCloud({
           ...bed,
@@ -1246,7 +1430,7 @@
     function buildActiveTopHTML(bed, timing) {
       const isOvertime = timing.isOvertime;
 
-      // 2. 等候中（支援切換「未針」／「已針待處理」標記）
+      // 2. 等候中（預設「未針」，按下切換為「✓ 已針待處理」）
       if (bed.status === 'waiting') {
         const isPending = Boolean(bed.needledPending);
         const nameBadgeCls = isPending ? 'bg-violet-600 text-white' : 'bg-amber-500 text-white';
@@ -1260,7 +1444,7 @@
         const timerCls = isPending ? 'text-violet-700' : 'text-amber-600';
         const pendingBtnCls = isPending
           ? 'bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm'
-          : 'bg-white hover:bg-amber-50 text-amber-700 border-amber-300';
+          : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-400';
 
         return `
           <div class="compact-active-top bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
@@ -1286,7 +1470,7 @@
                 </span>
               </div>
               <button data-action="toggle-pending" data-id="${bed.id}" type="button"
-                class="waiting-pending-btn ${pendingBtnCls} w-full py-1.5 sm:py-2 px-2 rounded-lg sm:rounded-xl border text-xs sm:text-sm font-extrabold transition active:scale-95 flex items-center justify-center gap-1 leading-tight">
+                class="waiting-pending-btn ${pendingBtnCls} w-full py-1.5 sm:py-2 px-2 rounded-lg sm:rounded-xl border text-xs sm:text-sm font-extrabold transition active:scale-95 flex items-center justify-center gap-1 leading-snug">
                 <span>${isPending ? '✓ 已針待處理' : '未針'}</span>
               </button>
             </div>
@@ -1430,7 +1614,7 @@
           : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/35';
         return `
           <button data-action="preset" data-id="${bed.id}" data-min="${min}" type="button"
-            class="${btnStyle} compact-btn compact-preset-btn py-1.5 sm:py-1.5 lg:py-2 px-0.5 rounded-md sm:rounded-lg border text-xs sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap">
+            class="${btnStyle} compact-btn compact-preset-btn py-1.5 sm:py-1.5 lg:py-2 px-0.5 rounded-md sm:rounded-lg border text-xs sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-snug whitespace-nowrap">
             ${min}m
           </button>
         `;
@@ -1438,14 +1622,14 @@
 
       const tags = state.clinicalTags.length > 0 ? state.clinicalTags : DEFAULT_CLINICAL_TAGS;
 
-      // 空床專屬結構：直式與桌機為「床號 → 治療 → 時間」；橫式自動用 CSS Grid 將時間上拉至床號旁，下方治療按鈕放大
+      // 空床專屬結構：直式 2×3 治療按鈕；橫式將時間上拉至床號旁、治療按鈕 3×2 放大；桌電大字不裁切
       if (bed.status === 'idle') {
         card.className = `${cardClass} compact-card compact-card-idle rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
         const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
         const idleTreatmentButtons = tags.map((tag) => `
           <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-normal px-1">
-            ${tag.icon ? `<span class="hidden lg:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="truncate py-0.5 leading-normal">${escapeHtml(tag.key)}</span>
+            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-snug px-1.5 py-1">
+            ${tag.icon ? `<span class="hidden lg:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="whitespace-nowrap py-0.5">${escapeHtml(tag.key)}</span>
           </button>
         `).join('');
 
@@ -1489,8 +1673,8 @@
               : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
             return `
               <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-normal whitespace-nowrap overflow-hidden">
-                ${tag.icon ? `<span class="hidden 2xl:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="truncate py-0.5 leading-normal">${escapeHtml(tag.key)}</span>
+                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
+                ${tag.icon ? `<span class="hidden 2xl:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="py-0.5">${escapeHtml(tag.key)}</span>
               </button>
             `;
           }).join('')}
@@ -1521,10 +1705,32 @@
       });
     }
 
-    // ==================== 每秒更新倒數與超時播報 ====================
+    // ==================== 每秒更新倒數、超時播報與 20:30 提醒 ====================
     function tickTimers() {
+      const now = getSyncedNow();
       const clockEl = document.getElementById('live-clock');
-      if (clockEl) clockEl.textContent = formatClockHHMMSS(getSyncedNow());
+      if (clockEl) clockEl.textContent = formatClockHHMMSS(now);
+
+      // 每日晚上 8:30（20:30）自動跳出洗衣服提醒視窗（每天僅自動觸發一次）
+      const nowDate = new Date(now);
+      const todayKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+      if (nowDate.getHours() === 20 && nowDate.getMinutes() === 30 && state.lastLaundryAlertDate !== todayKey) {
+        state.lastLaundryAlertDate = todayKey;
+        openLaundryReminderModal();
+      }
+
+      // 更新洗衣機／消毒鍋 40 分鐘倒數與到期提醒
+      if (state.applianceTimer && state.applianceTimer.status === 'running' && state.applianceTimer.startAt) {
+        updateApplianceButtonUI();
+        const remain = getApplianceRemainingSec();
+        if (remain !== null && remain <= 0) {
+          const apKey = `${state.applianceTimer.startAt}_${state.applianceTimer.durationSec}`;
+          if (state.announcedApplianceKey !== apKey) {
+            state.announcedApplianceKey = apKey;
+            openApplianceDoneModal();
+          }
+        }
+      }
 
       let needFullRerender = false;
       const beds = getSortedBeds();
@@ -1565,7 +1771,7 @@
       if (needFullRerender) renderAllCards();
     }
 
-    // ==================== 床位、治療項目與預設時間管理彈窗 ====================
+    // ==================== 床位、治療項目與時間管理彈窗 ====================
     function renderManageBedsList() {
       const list = document.getElementById('manage-beds-list');
       if (!list) return;
@@ -1714,6 +1920,53 @@
           else if (action === 'tag') toggleTag(bedId, btn.dataset.tag);
         });
       }
+
+      // 洗衣機／消毒鍋 40 分鐘倒數按鈕
+      const modalApplianceCtrl = document.getElementById('modal-appliance-control');
+      const closeApplianceCtrl = () => {
+        modalApplianceCtrl?.classList.add('hidden');
+        modalApplianceCtrl?.classList.remove('flex');
+      };
+      document.getElementById('btn-appliance-timer')?.addEventListener('click', () => {
+        const remain = getApplianceRemainingSec();
+        if (remain === null) {
+          startApplianceTimer();
+        } else if (remain <= 0) {
+          openApplianceDoneModal();
+        } else {
+          updateApplianceButtonUI();
+          modalApplianceCtrl?.classList.remove('hidden');
+          modalApplianceCtrl?.classList.add('flex');
+        }
+      });
+      document.getElementById('btn-appliance-keep')?.addEventListener('click', closeApplianceCtrl);
+      document.getElementById('btn-appliance-restart')?.addEventListener('click', async () => {
+        closeApplianceCtrl();
+        await startApplianceTimer();
+      });
+      document.getElementById('btn-appliance-cancel')?.addEventListener('click', async () => {
+        closeApplianceCtrl();
+        await resetApplianceTimer();
+        showToast('已取消洗衣機／消毒鍋倒數', 'info');
+      });
+
+      // 40 分鐘時間到確認按鈕
+      document.getElementById('btn-ack-appliance-done')?.addEventListener('click', async () => {
+        await resetApplianceTimer();
+        showToast('已關閉洗衣機／消毒鍋提醒', 'success');
+      });
+
+      // 晚上 8:30 洗衣服提醒彈窗按鈕
+      const modalLaundry = document.getElementById('modal-laundry-reminder');
+      const closeLaundryModal = () => {
+        modalLaundry?.classList.add('hidden');
+        modalLaundry?.classList.remove('flex');
+      };
+      document.getElementById('btn-close-laundry-reminder')?.addEventListener('click', closeLaundryModal);
+      document.getElementById('btn-laundry-start-timer')?.addEventListener('click', async () => {
+        closeLaundryModal();
+        await startApplianceTimer();
+      });
 
       // 語音切換
       document.getElementById('btn-voice-toggle')?.addEventListener('click', () => {
@@ -2007,6 +2260,7 @@
     // ==================== 啟動應用程式 ====================
     window.addEventListener('DOMContentLoaded', () => {
       updateVoiceButtonUI();
+      updateApplianceButtonUI();
       bindEvents();
       initCloudSync();
       tickTimers();
@@ -2015,4 +2269,3 @@
   </script>
 </body>
 </html>
-```
