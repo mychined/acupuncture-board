@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang=”zh-Hant”>
+<html lang="zh-Hant">
 <head>
-  <meta charset=”UTF-8” />
-  <meta name=”viewport” content=”width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no” />
-  <title>沐寬中醫床位動態看板</title>
-  <script src=”https://cdn.tailwindcss.com”></script>
-  <link rel=”preconnect” href=”https://fonts.googleapis.com” />
-  <link rel=”preconnect” href=”https://fonts.gstatic.com” crossorigin />
-  <link href=”https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap” rel=”stylesheet” />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>沐寬中醫針灸床動態看板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -15,7 +15,7 @@
     }
 
     body {
-      font-family: ’Inter’, ’Noto Sans TC’, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       margin: 0;
@@ -115,8 +115,8 @@
         grid-template-columns: auto minmax(0, 1fr) !important;
         grid-template-rows: auto minmax(0, 1fr) !important;
         grid-template-areas:
-          ”head presets”
-          ”treatments treatments” !important;
+          "head presets"
+          "treatments treatments" !important;
         gap: 0.26rem 0.28rem !important;
       }
       .idle-head {
@@ -374,46 +374,46 @@
     }
   </style>
 </head>
-<body class=”h-[100dvh] overflow-hidden flex flex-col select-none”>
+<body class="h-[100dvh] overflow-hidden flex flex-col select-none">
 
   <!-- ==================== 頂部精簡控制列（無四格統計視窗，最大化看板空間） ==================== -->
-  <header class=”bg-[#0e4a5e] text-white shadow-md shrink-0 z-30”>
-    <div class=”compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2”>
+  <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30">
+    <div class="compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
       <!-- 左側：標題、同步燈號與校準時鐘 -->
-      <div class=”flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden”>
-        <div class=”hidden sm:flex w-8 h-8 rounded-lg bg-white/15 items-center justify-center shrink-0”>
-          <svg class=”w-5 h-5 text-cyan-200” fill=”none” stroke=”currentColor” stroke-width=”2” viewBox=”0 0 24 24”>
-            <path stroke-linecap=”round” stroke-linejoin=”round” d=”M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z” />
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
+        <div class="hidden sm:flex w-8 h-8 rounded-lg bg-white/15 items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
           </svg>
         </div>
-        <div class=”flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0”>
-          <h1 class=”desktop-title text-[11px] sm:text-base lg:text-lg font-extrabold tracking-wide truncate”>沐寬中醫針灸床動態看板</h1>
-          <div class=”desktop-status flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap”>
-            <span id=”sync-dot” class=”w-2 h-2 rounded-full bg-amber-400 shrink-0”></span>
-            <span id=”sync-text” class=”truncate max-w-[85px] sm:max-w-none”>連線中...</span>
-            <span class=”text-white/30”>|</span>
-            <span id=”live-clock” class=”font-mono font-semibold tabular-nums”>--:--:--</span>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
+          <h1 class="desktop-title text-[11px] sm:text-base lg:text-lg font-extrabold tracking-wide truncate">沐寬中醫針灸床動態看板</h1>
+          <div class="desktop-status flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="sync-text" class="truncate max-w-[85px] sm:max-w-none">連線中...</span>
+            <span class="text-white/30">|</span>
+            <span id="live-clock" class="font-mono font-semibold tabular-nums">--:--:--</span>
           </div>
         </div>
       </div>
 
       <!-- 右側：功能操作按鈕 -->
-      <div class=”flex items-center gap-1 sm:gap-1.5 shrink-0”>
-        <button id=”btn-voice-toggle” type=”button”
-          class=”desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1”>
-          <span id=”voice-icon”>??</span>
-          <span id=”voice-label” class=”hidden sm:inline”>語音開啟</span>
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btn-voice-toggle" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1">
+          <span id="voice-icon">🔊</span>
+          <span id="voice-label" class="hidden sm:inline">語音開啟</span>
         </button>
-        <button id=”btn-test-sound” type=”button”
-          class=”desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold transition active:scale-95”>
+        <button id="btn-test-sound" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold transition active:scale-95">
           測試
         </button>
-        <button id=”btn-manage-beds” type=”button”
-          class=”desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold transition active:scale-95”>
-          ?? 床位
+        <button id="btn-manage-beds" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold transition active:scale-95">
+          ⚙️ 床位
         </button>
-        <button id=”btn-clear-all” type=”button”
-          class=”desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 border border-rose-300/30 text-rose-100 text-[11px] sm:text-xs font-bold transition active:scale-95”>
+        <button id="btn-clear-all" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-rose-500/30 hover:bg-rose-500/50 border border-rose-300/30 text-rose-100 text-[11px] sm:text-xs font-bold transition active:scale-95">
           全清
         </button>
       </div>
@@ -421,125 +421,125 @@
   </header>
 
   <!-- ==================== 主看板區域（全裝置統一 3×2 滿版六宮格） ==================== -->
-  <main class=”compact-main flex-1 min-h-0 max-w-[1680px] w-full mx-auto p-1.5 sm:p-2.5 lg:p-4 flex flex-col”>
-    <section aria-label=”沐寬中醫針灸床六宮格動態看板” class=”flex-1 min-h-0 flex flex-col”>
-      <div id=”board-grid” class=”compact-grid grid grid-cols-3 grid-rows-2 gap-1.5 sm:gap-2.5 lg:gap-4 flex-1 min-h-0”>
+  <main class="compact-main flex-1 min-h-0 max-w-[1680px] w-full mx-auto p-1.5 sm:p-2.5 lg:p-4 flex flex-col">
+    <section aria-label="沐寬中醫針灸床六宮格動態看板" class="flex-1 min-h-0 flex flex-col">
+      <div id="board-grid" class="compact-grid grid grid-cols-3 grid-rows-2 gap-1.5 sm:gap-2.5 lg:gap-4 flex-1 min-h-0">
         <!-- 由 JS 動態渲染：第一橫排（床2、床3、床5）；第二橫排（坐1、坐2、床1） -->
       </div>
     </section>
   </main>
 
   <!-- ==================== 浮動提示訊息（取代 alert） ==================== -->
-  <div id=”toast-container” class=”fixed bottom-3 right-3 z-50 flex flex-col gap-2 pointer-events-none”></div>
+  <div id="toast-container" class="fixed bottom-3 right-3 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== 床位、治療項目與時間管理彈窗 ==================== -->
-  <div id=”modal-beds” class=”fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3”>
-    <div class=”bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col overflow-hidden border border-slate-200”>
-      <div class=”px-4 py-3 bg-[#0e4a5e] text-white flex items-center justify-between shrink-0”>
-        <h2 class=”text-sm sm:text-base font-extrabold”>?? 看板設定管理</h2>
-        <button id=”btn-close-beds-modal” type=”button” class=”w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold”>?</button>
+  <div id="modal-beds" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-4 py-3 bg-[#0e4a5e] text-white flex items-center justify-between shrink-0">
+        <h2 class="text-sm sm:text-base font-extrabold">⚙️ 看板設定管理</h2>
+        <button id="btn-close-beds-modal" type="button" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
       </div>
 
       <!-- 四大設定分頁切換列 -->
-      <div class=”p-2 bg-slate-100 border-b border-slate-200 grid grid-cols-4 gap-1 shrink-0”>
-        <button id=”tab-btn-beds” type=”button” class=”py-1.5 rounded-xl bg-white text-[#0e4a5e] shadow-xs text-xs sm:text-sm font-extrabold transition”>
-          ??? 床位
+      <div class="p-2 bg-slate-100 border-b border-slate-200 grid grid-cols-4 gap-1 shrink-0">
+        <button id="tab-btn-beds" type="button" class="py-1.5 rounded-xl bg-white text-[#0e4a5e] shadow-xs text-xs sm:text-sm font-extrabold transition">
+          🛏️ 床位
         </button>
-        <button id=”tab-btn-tags” type=”button” class=”py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition”>
-          ?? 治療
+        <button id="tab-btn-tags" type="button" class="py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition">
+          🪡 治療
         </button>
-        <button id=”tab-btn-times” type=”button” class=”py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition”>
-          ?? 時間
+        <button id="tab-btn-times" type="button" class="py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition">
+          ⏱️ 時間
         </button>
-        <button id=”tab-btn-adjust” type=”button” class=”py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition”>
+        <button id="tab-btn-adjust" type="button" class="py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition">
           ± 加減
         </button>
       </div>
 
       <!-- 分頁 1：床位管理 -->
-      <div id=”tab-panel-beds” class=”p-4 overflow-y-auto space-y-3 flex-1”>
-        <div class=”flex gap-2”>
-          <input id=”input-new-bed-name” type=”text” placeholder=”輸入新床位名稱（例如：床6）”
-            class=”flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]” />
-          <button id=”btn-add-bed” type=”button”
-            class=”px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0”>
+      <div id="tab-panel-beds" class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="flex gap-2">
+          <input id="input-new-bed-name" type="text" placeholder="輸入新床位名稱（例如：床6）"
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+          <button id="btn-add-bed" type="button"
+            class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
           </button>
         </div>
-        <div id=”manage-beds-list” class=”space-y-2”></div>
+        <div id="manage-beds-list" class="space-y-2"></div>
       </div>
 
       <!-- 分頁 2：治療項目管理 -->
-      <div id=”tab-panel-tags” class=”hidden p-4 overflow-y-auto space-y-3 flex-1”>
-        <div class=”flex gap-2”>
-          <input id=”input-new-tag-name” type=”text” placeholder=”輸入新治療項目（例如：電針）”
-            class=”flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]” />
-          <button id=”btn-add-tag” type=”button”
-            class=”px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0”>
+      <div id="tab-panel-tags" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="flex gap-2">
+          <input id="input-new-tag-name" type="text" placeholder="輸入新治療項目（例如：電針）"
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+          <button id="btn-add-tag" type="button"
+            class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
           </button>
         </div>
-        <p class=”text-[11px] text-slate-500”>修改後會即時同步至所有裝置，空床點選任一項目即開始計算等候時間。</p>
-        <div id=”manage-tags-list” class=”space-y-2”></div>
+        <p class="text-[11px] text-slate-500">修改後會即時同步至所有裝置，空床點選任一項目即開始計算等候時間。</p>
+        <div id="manage-tags-list" class="space-y-2"></div>
       </div>
 
       <!-- 分頁 3：預設留針時間管理 -->
-      <div id=”tab-panel-times” class=”hidden p-4 overflow-y-auto space-y-3 flex-1”>
-        <div class=”flex gap-2”>
-          <input id=”input-new-preset-min” type=”number” step=”0.5” min=”0.5” placeholder=”輸入分鐘（如：15 或 4.5）”
-            class=”flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]” />
-          <button id=”btn-add-preset” type=”button”
-            class=”px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0”>
+      <div id="tab-panel-times" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="flex gap-2">
+          <input id="input-new-preset-min" type="number" step="0.5" min="0.5" placeholder="輸入分鐘（如：15 或 4.5）"
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+          <button id="btn-add-preset" type="button"
+            class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
           </button>
         </div>
-        <p class=”text-[11px] text-slate-500”>支援小數分鐘（例如 4.5 分 = 4 分 30 秒），新增後會自動由小到大排序並同步。</p>
-        <div id=”manage-times-list” class=”space-y-2”></div>
+        <p class="text-[11px] text-slate-500">支援小數分鐘（例如 4.5 分 = 4 分 30 秒），新增後會自動由小到大排序並同步。</p>
+        <div id="manage-times-list" class="space-y-2"></div>
       </div>
 
       <!-- 分頁 4：倒數加減微調時間管理 -->
-      <div id=”tab-panel-adjust” class=”hidden p-4 overflow-y-auto space-y-3 flex-1”>
-        <div class=”flex gap-1.5”>
-          <select id=”select-adjust-sign”
-            class=”px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]”>
-            <option value=”-”>－ 減少</option>
-            <option value=”+”>＋ 增加</option>
+      <div id="tab-panel-adjust" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="flex gap-1.5">
+          <select id="select-adjust-sign"
+            class="px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]">
+            <option value="-">－ 減少</option>
+            <option value="+">＋ 增加</option>
           </select>
-          <input id=”input-new-adjust-val” type=”number” step=”1” min=”1” placeholder=”數值”
-            class=”flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]” />
-          <select id=”select-adjust-unit”
-            class=”px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]”>
-            <option value=”sec”>秒</option>
-            <option value=”min”>分</option>
+          <input id="input-new-adjust-val" type="number" step="1" min="1" placeholder="數值"
+            class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+          <select id="select-adjust-unit"
+            class="px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]">
+            <option value="sec">秒</option>
+            <option value="min">分</option>
           </select>
-          <button id=”btn-add-adjust” type=”button”
-            class=”px-3 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0”>
+          <button id="btn-add-adjust" type="button"
+            class="px-3 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
           </button>
         </div>
-        <p class=”text-[11px] text-slate-500”>自訂留針倒數時的快速加減按鈕（例如 -1m、-30s、+30s、+1m、+5m），修改後會即時同步。</p>
-        <div id=”manage-adjust-list” class=”space-y-2”></div>
+        <p class="text-[11px] text-slate-500">自訂留針倒數時的快速加減按鈕（例如 -1m、-30s、+30s、+1m、+5m），修改後會即時同步。</p>
+        <div id="manage-adjust-list" class="space-y-2"></div>
       </div>
 
-      <div class=”px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0”>
-        <button id=”btn-reset-default-beds” type=”button”
-          class=”px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition”>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <button id="btn-reset-default-beds" type="button"
+          class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
           重設預設 6 床
         </button>
-        <button id=”btn-reset-default-tags” type=”button”
-          class=”hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition”>
+        <button id="btn-reset-default-tags" type="button"
+          class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
           重設預設 6 項治療
         </button>
-        <button id=”btn-reset-default-times” type=”button”
-          class=”hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition”>
+        <button id="btn-reset-default-times" type="button"
+          class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
           重設預設時間
         </button>
-        <button id=”btn-reset-default-adjust” type=”button”
-          class=”hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition”>
+        <button id="btn-reset-default-adjust" type="button"
+          class="hidden px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
           重設預設加減
         </button>
-        <button id=”btn-done-beds-modal” type=”button”
-          class=”px-4 py-1.5 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs sm:text-sm font-bold transition”>
+        <button id="btn-done-beds-modal" type="button"
+          class="px-4 py-1.5 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs sm:text-sm font-bold transition">
           完成
         </button>
       </div>
@@ -547,20 +547,20 @@
   </div>
 
   <!-- ==================== 全部清床確認彈窗（取代 confirm） ==================== -->
-  <div id=”modal-confirm-clear” class=”fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4”>
-    <div class=”bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200”>
-      <div class=”p-5 text-center space-y-2”>
-        <div class=”w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-2xl font-bold”>!</div>
-        <h3 class=”text-base font-extrabold text-slate-800”>確定要全部清床嗎？</h3>
-        <p class=”text-xs sm:text-sm text-slate-500”>所有床位的計時與治療標記都會清空並同步至所有裝置。</p>
+  <div id="modal-confirm-clear" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="p-5 text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-2xl font-bold">!</div>
+        <h3 class="text-base font-extrabold text-slate-800">確定要全部清床嗎？</h3>
+        <p class="text-xs sm:text-sm text-slate-500">所有床位的計時與治療標記都會清空並同步至所有裝置。</p>
       </div>
-      <div class=”px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2”>
-        <button id=”btn-cancel-clear-all” type=”button”
-          class=”py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition”>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
+        <button id="btn-cancel-clear-all" type="button"
+          class="py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition">
           取消
         </button>
-        <button id=”btn-confirm-clear-all” type=”button”
-          class=”py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition”>
+        <button id="btn-confirm-clear-all" type="button"
+          class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
           確認全部清床
         </button>
       </div>
@@ -568,9 +568,9 @@
   </div>
 
   <!-- ==================== 主應用程式邏輯（含 Firebase 即時多人同步與自動校時） ==================== -->
-  <script type=”module”>
-    import { initializeApp } from ”https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js”;
-    import { getAuth, signInAnonymously, signInWithCustomToken } from ”https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js”;
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -580,40 +580,40 @@
       onSnapshot,
       collection,
       serverTimestamp
-    } from ”https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js”;
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
     // 【多人即時同步設定區】已填入您的 Firebase 專案設定碼
     // =========================================================================
     const MY_FIREBASE_CONFIG = {
-      apiKey: ”AIzaSyAAOH41Uh1SHtRp83IlIFcwAvDw9sJaz2k”,
-      authDomain: ”clinic-board-cbd5c.firebaseapp.com”,
-      databaseURL: ”https://clinic-board-cbd5c-default-rtdb.asia-southeast1.firebasedatabase.app”,
-      projectId: ”clinic-board-cbd5c”,
-      storageBucket: ”clinic-board-cbd5c.firebasestorage.app”,
-      messagingSenderId: ”812920864498”,
-      appId: ”1:812920864498:web:9601731712a34b9a9f1a6b”
+      apiKey: "AIzaSyAAOH41Uh1SHtRp83IlIFcwAvDw9sJaz2k",
+      authDomain: "clinic-board-cbd5c.firebaseapp.com",
+      databaseURL: "https://clinic-board-cbd5c-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "clinic-board-cbd5c",
+      storageBucket: "clinic-board-cbd5c.firebasestorage.app",
+      messagingSenderId: "812920864498",
+      appId: "1:812920864498:web:9601731712a34b9a9f1a6b"
     };
 
     // ==================== 固定臨床參數設定 ====================
     // 第一橫排：床2、床3、床5；第二橫排：坐1、坐2、床1
     const DEFAULT_BEDS = [
-      { id: ’bed-2’,  name: ’床2’, order: 0 },
-      { id: ’bed-3’,  name: ’床3’, order: 1 },
-      { id: ’bed-5’,  name: ’床5’, order: 2 },
-      { id: ’seat-1’, name: ’坐1’, order: 3 },
-      { id: ’seat-2’, name: ’坐2’, order: 4 },
-      { id: ’bed-1’,  name: ’床1’, order: 5 }
+      { id: 'bed-2',  name: '床2', order: 0 },
+      { id: 'bed-3',  name: '床3', order: 1 },
+      { id: 'bed-5',  name: '床5', order: 2 },
+      { id: 'seat-1', name: '坐1', order: 3 },
+      { id: 'seat-2', name: '坐2', order: 4 },
+      { id: 'bed-1',  name: '床1', order: 5 }
     ];
 
     // 強制順序對照表（確保雲端舊資料也不會打亂 3×2 排列）
     const FIXED_ORDER_MAP = {
-      ’bed-2’: 0,
-      ’bed-3’: 1,
-      ’bed-5’: 2,
-      ’seat-1’: 3,
-      ’seat-2’: 4,
-      ’bed-1’: 5
+      'bed-2': 0,
+      'bed-3': 1,
+      'bed-5': 2,
+      'seat-1': 3,
+      'seat-2': 4,
+      'bed-1': 5
     };
 
     // 預設快速留針時間（分鐘，可於設定中自訂編輯並同步）
@@ -624,24 +624,24 @@
 
     // 預設 6 個快速治療方式（空床點選即開始計算等候時間，可於設定中自訂編輯並同步）
     const DEFAULT_CLINICAL_TAGS = [
-      { key: ’針灸’, icon: ’??’, activeClass: ’bg-teal-100 text-teal-800 border-teal-400 shadow-xs’ },
-      { key: ’敷貼’, icon: ’??’, activeClass: ’bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs’ },
-      { key: ’美顏’, icon: ’?’, activeClass: ’bg-pink-100 text-pink-800 border-pink-400 shadow-xs’ },
-      { key: ’拔罐’, icon: ’??’, activeClass: ’bg-rose-100 text-rose-800 border-rose-400 shadow-xs’ },
-      { key: ’灸’,   icon: ’??’, activeClass: ’bg-orange-100 text-orange-800 border-orange-400 shadow-xs’ },
-      { key: ’其他’, icon: ’??’, activeClass: ’bg-violet-100 text-violet-800 border-violet-400 shadow-xs’ }
+      { key: '針灸', icon: '🪡', activeClass: 'bg-teal-100 text-teal-800 border-teal-400 shadow-xs' },
+      { key: '敷貼', icon: '🩹', activeClass: 'bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs' },
+      { key: '美顏', icon: '✨', activeClass: 'bg-pink-100 text-pink-800 border-pink-400 shadow-xs' },
+      { key: '拔罐', icon: '🔴', activeClass: 'bg-rose-100 text-rose-800 border-rose-400 shadow-xs' },
+      { key: '灸',   icon: '🔥', activeClass: 'bg-orange-100 text-orange-800 border-orange-400 shadow-xs' },
+      { key: '其他', icon: '📝', activeClass: 'bg-violet-100 text-violet-800 border-violet-400 shadow-xs' }
     ];
 
     // 新增治療項目時自動輪替的色票
     const TAG_COLOR_PALETTE = [
-      ’bg-teal-100 text-teal-800 border-teal-400 shadow-xs’,
-      ’bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs’,
-      ’bg-pink-100 text-pink-800 border-pink-400 shadow-xs’,
-      ’bg-rose-100 text-rose-800 border-rose-400 shadow-xs’,
-      ’bg-orange-100 text-orange-800 border-orange-400 shadow-xs’,
-      ’bg-violet-100 text-violet-800 border-violet-400 shadow-xs’,
-      ’bg-sky-100 text-sky-800 border-sky-400 shadow-xs’,
-      ’bg-amber-100 text-amber-800 border-amber-400 shadow-xs’
+      'bg-teal-100 text-teal-800 border-teal-400 shadow-xs',
+      'bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs',
+      'bg-pink-100 text-pink-800 border-pink-400 shadow-xs',
+      'bg-rose-100 text-rose-800 border-rose-400 shadow-xs',
+      'bg-orange-100 text-orange-800 border-orange-400 shadow-xs',
+      'bg-violet-100 text-violet-800 border-violet-400 shadow-xs',
+      'bg-sky-100 text-sky-800 border-sky-400 shadow-xs',
+      'bg-amber-100 text-amber-800 border-amber-400 shadow-xs'
     ];
 
     // ==================== 應用程式狀態 ====================
@@ -657,7 +657,7 @@
       hasAutoSeeded: false, // 防止重複初始化覆蓋既有床位資料
       user: null,
       db: null,
-      appId: ’clinic-acupuncture-board’
+      appId: 'clinic-acupuncture-board'
     };
 
     // ==================== 時間與格式化工具 ====================
@@ -669,29 +669,29 @@
       const safeSec = Math.max(0, Math.floor(totalSec));
       const m = Math.floor(safeSec / 60);
       const s = safeSec % 60;
-      return ‘${String(m).padStart(2, ’0’)}:${String(s).padStart(2, ’0’)}‘;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
     function formatDeltaLabel(sec) {
-      const sign = sec > 0 ? ’+’ : ’-’;
+      const sign = sec > 0 ? '+' : '-';
       const abs = Math.abs(Math.round(sec));
-      if (abs >= 60 && abs % 60 === 0) return ‘${sign}${abs / 60}m‘;
-      if (abs >= 60) return ‘${sign}${Math.floor(abs / 60)}m${abs % 60}s‘;
-      return ‘${sign}${abs}s‘;
+      if (abs >= 60 && abs % 60 === 0) return `${sign}${abs / 60}m`;
+      if (abs >= 60) return `${sign}${Math.floor(abs / 60)}m${abs % 60}s`;
+      return `${sign}${abs}s`;
     }
 
     function formatClockHHMMSS(ms) {
       const d = new Date(ms);
-      return ‘${String(d.getHours()).padStart(2, ’0’)}:${String(d.getMinutes()).padStart(2, ’0’)}:${String(d.getSeconds()).padStart(2, ’0’)}‘;
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
     }
 
     function escapeHtml(str) {
-      return String(str || ’’)
-        .replace(/&/g, ’&amp;’)
-        .replace(/</g, ’&lt;’)
-        .replace(/>/g, ’&gt;’)
-        .replace(/”/g, ’&quot;’)
-        .replace(/’/g, ’&#39;’);
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
     function createEmptyBed(id, name, order = 99) {
@@ -699,13 +699,13 @@
         id,
         name,
         order,
-        status: ’idle’,          // ’idle’ | ’waiting’ | ’needling’
+        status: 'idle',          // 'idle' | 'waiting' | 'needling'
         waitingStartAt: null,    // 毫秒時間戳
         needlingStartAt: null,   // 毫秒時間戳
         needledPending: false,   // 等候中是否已標記「已針待處理」
         targetMinutes: 14.5,     // 預計留針分鐘（支援小數如 4.5, 9.5, 14.5）
         tags: [],
-        note: ’’,
+        note: '',
         updatedAt: getSyncedNow()
       };
     }
@@ -714,7 +714,7 @@
       if (Object.prototype.hasOwnProperty.call(FIXED_ORDER_MAP, bed.id)) {
         return FIXED_ORDER_MAP[bed.id];
       }
-      return typeof bed.order === ’number’ ? bed.order + 10 : 99;
+      return typeof bed.order === 'number' ? bed.order + 10 : 99;
     }
 
     function getSortedBeds() {
@@ -733,9 +733,9 @@
       let isOvertime = false;
       let progress = 0;
 
-      if (bed.status === ’waiting’ && bed.waitingStartAt) {
+      if (bed.status === 'waiting' && bed.waitingStartAt) {
         waitedSec = Math.max(0, Math.floor((now - bed.waitingStartAt) / 1000));
-      } else if (bed.status === ’needling’ && bed.needlingStartAt) {
+      } else if (bed.status === 'needling' && bed.needlingStartAt) {
         if (bed.waitingStartAt && bed.waitingStartAt < bed.needlingStartAt) {
           waitedSec = Math.max(0, Math.floor((bed.needlingStartAt - bed.waitingStartAt) / 1000));
         }
@@ -757,22 +757,22 @@
     }
 
     // ==================== 提示訊息與音效／語音播報 ====================
-    function showToast(msg, type = ’info’) {
-      const container = document.getElementById(’toast-container’);
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
       if (!container) return;
       const colors = {
-        info: ’bg-slate-800 text-white’,
-        success: ’bg-emerald-700 text-white’,
-        warn: ’bg-amber-600 text-white’,
-        error: ’bg-rose-600 text-white’
+        info: 'bg-slate-800 text-white',
+        success: 'bg-emerald-700 text-white',
+        warn: 'bg-amber-600 text-white',
+        error: 'bg-rose-600 text-white'
       };
-      const el = document.createElement(’div’);
-      el.className = ‘${colors[type] || colors.info} px-3.5 py-2 rounded-xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 opacity-0 translate-y-2‘;
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-3.5 py-2 rounded-xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 opacity-0 translate-y-2`;
       el.textContent = msg;
       container.appendChild(el);
-      requestAnimationFrame(() => el.classList.remove(’opacity-0’, ’translate-y-2’));
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
       setTimeout(() => {
-        el.classList.add(’opacity-0’, ’translate-y-2’);
+        el.classList.add('opacity-0', 'translate-y-2');
         setTimeout(() => el.remove(), 300);
       }, 2400);
     }
@@ -783,14 +783,14 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === ’suspended’) audioCtx.resume();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
         const now = audioCtx.currentTime;
         const notes = [880, 1174.66]; // A5 -> D6 清脆提示音
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = ’sine’;
+          osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now + idx * 0.16);
           gain.gain.setValueAtTime(0.001, now + idx * 0.16);
           gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
@@ -801,7 +801,7 @@
           osc.stop(now + idx * 0.16 + 0.36);
         });
       } catch (e) {
-        console.warn(’音效播放受限:’, e);
+        console.warn('音效播放受限:', e);
       }
     }
 
@@ -809,56 +809,56 @@
       if (!state.voiceEnabled) return;
       playChime();
       try {
-        if (’speechSynthesis’ in window) {
+        if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = ’zh-TW’;
+          utter.lang = 'zh-TW';
           utter.rate = 1.0;
           utter.pitch = 1.0;
           window.speechSynthesis.speak(utter);
         }
       } catch (e) {
-        console.warn(’語音播報受限:’, e);
+        console.warn('語音播報受限:', e);
       }
     }
 
     function updateVoiceButtonUI() {
-      const btn = document.getElementById(’btn-voice-toggle’);
-      const icon = document.getElementById(’voice-icon’);
-      const label = document.getElementById(’voice-label’);
+      const btn = document.getElementById('btn-voice-toggle');
+      const icon = document.getElementById('voice-icon');
+      const label = document.getElementById('voice-label');
       if (!btn || !icon || !label) return;
       if (state.voiceEnabled) {
-        btn.className = ’desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1’;
-        icon.textContent = ’??’;
-        label.textContent = ’語音開啟’;
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1';
+        icon.textContent = '🔊';
+        label.textContent = '語音開啟';
       } else {
-        btn.className = ’desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-slate-600/80 hover:bg-slate-500 border border-slate-400/30 text-slate-200 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1’;
-        icon.textContent = ’??’;
-        label.textContent = ’靜音模式’;
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-slate-600/80 hover:bg-slate-500 border border-slate-400/30 text-slate-200 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1';
+        icon.textContent = '🔇';
+        label.textContent = '靜音模式';
       }
     }
 
     function setSyncStatus(status, text) {
-      const dot = document.getElementById(’sync-dot’);
-      const label = document.getElementById(’sync-text’);
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
       if (!dot || !label) return;
-      if (status === ’online’) {
-        dot.className = ’w-2 h-2 rounded-full bg-emerald-400 shrink-0’;
-      } else if (status === ’error’) {
-        dot.className = ’w-2 h-2 rounded-full bg-rose-400 shrink-0’;
+      if (status === 'online') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+      } else if (status === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
       } else {
-        dot.className = ’w-2 h-2 rounded-full bg-amber-400 shrink-0’;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
       }
       label.textContent = text;
     }
 
     // ==================== Firestore 雲端同步與校時 ====================
     function getBedDocRef(bedId) {
-      return doc(state.db, ’artifacts’, state.appId, ’public’, ’data’, ’acupuncture_beds’, bedId);
+      return doc(state.db, 'artifacts', state.appId, 'public', 'data', 'acupuncture_beds', bedId);
     }
 
     function getBedsCollectionRef() {
-      return collection(state.db, ’artifacts’, state.appId, ’public’, ’data’, ’acupuncture_beds’);
+      return collection(state.db, 'artifacts', state.appId, 'public', 'data', 'acupuncture_beds');
     }
 
     async function saveBedToCloud(bed) {
@@ -872,8 +872,8 @@
           updatedAt: getSyncedNow()
         });
       } catch (err) {
-        console.error(’同步寫入失敗:’, err);
-        setSyncStatus(’error’, ’同步受阻（請檢查規則）’);
+        console.error('同步寫入失敗:', err);
+        setSyncStatus('error', '同步受阻（請檢查規則）');
       }
     }
 
@@ -886,7 +886,7 @@
       try {
         await deleteDoc(getBedDocRef(bedId));
       } catch (err) {
-        console.error(’同步刪除失敗:’, err);
+        console.error('同步刪除失敗:', err);
       }
     }
 
@@ -898,12 +898,12 @@
 
       if (!state.isCloudSynced || !state.db || !state.user) return;
       try {
-        await setDoc(getBedDocRef(’_treatment_tags’), {
+        await setDoc(getBedDocRef('_treatment_tags'), {
           items: tags,
           updatedAt: getSyncedNow()
         });
       } catch (err) {
-        console.error(’治療項目同步失敗:’, err);
+        console.error('治療項目同步失敗:', err);
       }
     }
 
@@ -915,12 +915,12 @@
 
       if (!state.isCloudSynced || !state.db || !state.user) return;
       try {
-        await setDoc(getBedDocRef(’_preset_minutes’), {
+        await setDoc(getBedDocRef('_preset_minutes'), {
           items: minutesList,
           updatedAt: getSyncedNow()
         });
       } catch (err) {
-        console.error(’預設時間同步失敗:’, err);
+        console.error('預設時間同步失敗:', err);
       }
     }
 
@@ -932,12 +932,12 @@
 
       if (!state.isCloudSynced || !state.db || !state.user) return;
       try {
-        await setDoc(getBedDocRef(’_adjust_seconds’), {
+        await setDoc(getBedDocRef('_adjust_seconds'), {
           items: secondsList,
           updatedAt: getSyncedNow()
         });
       } catch (err) {
-        console.error(’加減時間同步失敗:’, err);
+        console.error('加減時間同步失敗:', err);
       }
     }
 
@@ -945,7 +945,7 @@
     async function syncServerClock() {
       if (!state.db || !state.user) return;
       try {
-        const syncRef = getBedDocRef(’_clock_sync’);
+        const syncRef = getBedDocRef('_clock_sync');
         const t0 = Date.now();
         await setDoc(syncRef, { syncedAt: serverTimestamp() });
         const snap = await getDoc(syncRef);
@@ -956,13 +956,13 @@
           state.clockOffsetMs = Math.round(serverMs - estimatedLocalAtServer);
         }
       } catch (err) {
-        console.warn(’雲端校時略過:’, err);
+        console.warn('雲端校時略過:', err);
       }
     }
 
     async function initCloudSync() {
       let config = null;
-      if (typeof __firebase_config !== ’undefined’ && __firebase_config) {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
         try {
           config = JSON.parse(__firebase_config);
         } catch (_) {}
@@ -970,12 +970,12 @@
       if (!config && MY_FIREBASE_CONFIG && MY_FIREBASE_CONFIG.apiKey) {
         config = MY_FIREBASE_CONFIG;
       }
-      if (typeof __app_id !== ’undefined’ && __app_id) {
+      if (typeof __app_id !== 'undefined' && __app_id) {
         state.appId = __app_id;
       }
 
       if (!config) {
-        setSyncStatus(’local’, ’單機模式（未連接雲端）’);
+        setSyncStatus('local', '單機模式（未連接雲端）');
         initLocalDefaultBeds();
         return;
       }
@@ -987,7 +987,7 @@
         state.db = db;
 
         // 依規範先完成身分驗證再存取 Firestore
-        if (typeof __initial_auth_token !== ’undefined’ && __initial_auth_token) {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           state.user = cred.user;
         } else {
@@ -997,7 +997,7 @@
 
         state.isCloudSynced = true;
         await syncServerClock();
-        setSyncStatus(’online’, ’多人即時同步中’);
+        setSyncStatus('online', '多人即時同步中');
 
         // 每 5 分鐘重新校時一次
         setInterval(syncServerClock, 5 * 60 * 1000);
@@ -1020,15 +1020,15 @@
               let incomingPresets = null;
               let incomingAdjusts = null;
               snapshot.forEach((docSnap) => {
-                if (docSnap.id === ’_clock_sync’) return;
-                if (docSnap.id === ’_treatment_tags’) {
+                if (docSnap.id === '_clock_sync') return;
+                if (docSnap.id === '_treatment_tags') {
                   const tData = docSnap.data();
                   if (Array.isArray(tData?.items) && tData.items.length > 0) {
                     incomingTags = tData.items;
                   }
                   return;
                 }
-                if (docSnap.id === ’_preset_minutes’) {
+                if (docSnap.id === '_preset_minutes') {
                   const pData = docSnap.data();
                   if (Array.isArray(pData?.items) && pData.items.length > 0) {
                     const validNums = pData.items
@@ -1038,7 +1038,7 @@
                   }
                   return;
                 }
-                if (docSnap.id === ’_adjust_seconds’) {
+                if (docSnap.id === '_adjust_seconds') {
                   const aData = docSnap.data();
                   if (Array.isArray(aData?.items) && aData.items.length > 0) {
                     const validSecs = aData.items
@@ -1103,23 +1103,23 @@
                 initLocalDefaultBeds();
               }
             } catch (cbErr) {
-              console.error(’同步資料處理異常:’, cbErr);
+              console.error('同步資料處理異常:', cbErr);
               if (Object.keys(state.beds).length === 0) {
                 initLocalDefaultBeds();
               }
             }
           },
           (err) => {
-            console.error(’即時監聽錯誤:’, err);
-            setSyncStatus(’error’, ’同步受阻（請檢查 Firebase 規則）’);
+            console.error('即時監聽錯誤:', err);
+            setSyncStatus('error', '同步受阻（請檢查 Firebase 規則）');
             if (Object.keys(state.beds).length === 0) {
               initLocalDefaultBeds();
             }
           }
         );
       } catch (err) {
-        console.error(’Firebase 初始化失敗，切換為單機模式:’, err);
-        setSyncStatus(’local’, ’單機模式（離線）’);
+        console.error('Firebase 初始化失敗，切換為單機模式:', err);
+        setSyncStatus('local', '單機模式（離線）');
         initLocalDefaultBeds();
       }
     }
@@ -1139,7 +1139,7 @@
       if (!bed) return;
       const updated = {
         ...bed,
-        status: ’waiting’,
+        status: 'waiting',
         waitingStartAt: getSyncedNow(),
         needlingStartAt: null,
         needledPending: false,
@@ -1150,7 +1150,7 @@
 
     async function toggleNeedledPending(bedId) {
       const bed = state.beds[bedId];
-      if (!bed || bed.status !== ’waiting’) return;
+      if (!bed || bed.status !== 'waiting') return;
       const updated = {
         ...bed,
         needledPending: !bed.needledPending,
@@ -1163,10 +1163,10 @@
       const bed = state.beds[bedId];
       if (!bed) return;
       const now = getSyncedNow();
-      const isAlreadyNeedling = bed.status === ’needling’ && bed.needlingStartAt;
+      const isAlreadyNeedling = bed.status === 'needling' && bed.needlingStartAt;
       const updated = {
         ...bed,
-        status: ’needling’,
+        status: 'needling',
         waitingStartAt: bed.waitingStartAt || now,
         needlingStartAt: isAlreadyNeedling ? bed.needlingStartAt : now,
         needledPending: false,
@@ -1178,7 +1178,7 @@
 
     async function adjustNeedlingTime(bedId, deltaSec) {
       const bed = state.beds[bedId];
-      if (!bed || bed.status !== ’needling’) return;
+      if (!bed || bed.status !== 'needling') return;
       const currentTargetSec = Math.round(Number(bed.targetMinutes || 14.5) * 60);
       // 最低保留 30 秒，避免倒數變成負數
       const nextSec = Math.max(30, currentTargetSec + Number(deltaSec));
@@ -1204,7 +1204,7 @@
         await saveBedToCloud(createEmptyBed(bed.id, bed.name, bed.order));
       }
       state.announcedOvertime.clear();
-      showToast(’已清空所有床位’, ’success’);
+      showToast('已清空所有床位', 'success');
     }
 
     async function toggleTag(bedId, tagKey) {
@@ -1217,10 +1217,10 @@
       else currentTags.push(tagKey);
 
       // 空床狀態點選任一治療方式，直接標記並立即開始計算等候時間
-      if (bed.status === ’idle’) {
+      if (bed.status === 'idle') {
         await saveBedToCloud({
           ...bed,
-          status: ’waiting’,
+          status: 'waiting',
           waitingStartAt: now,
           needlingStartAt: null,
           needledPending: false,
@@ -1242,91 +1242,91 @@
       const isOvertime = timing.isOvertime;
 
       // 2. 等候中（支援切換「已針待處理」標記）
-      if (bed.status === ’waiting’) {
+      if (bed.status === 'waiting') {
         const isPending = Boolean(bed.needledPending);
-        const nameBadgeCls = isPending ? ’bg-violet-600 text-white’ : ’bg-amber-500 text-white’;
+        const nameBadgeCls = isPending ? 'bg-violet-600 text-white' : 'bg-amber-500 text-white';
         const statusBadgeCls = isPending
-          ? ’bg-violet-100 text-violet-800 border-violet-300’
-          : ’bg-amber-100 text-amber-800 border-amber-300’;
+          ? 'bg-violet-100 text-violet-800 border-violet-300'
+          : 'bg-amber-100 text-amber-800 border-amber-300';
         const pillCls = isPending
-          ? ’bg-violet-50/90 border-violet-200/90’
-          : ’bg-amber-50/90 border-amber-200/90’;
-        const labelCls = isPending ? ’text-violet-800’ : ’text-amber-800’;
-        const timerCls = isPending ? ’text-violet-700’ : ’text-amber-600’;
+          ? 'bg-violet-50/90 border-violet-200/90'
+          : 'bg-amber-50/90 border-amber-200/90';
+        const labelCls = isPending ? 'text-violet-800' : 'text-amber-800';
+        const timerCls = isPending ? 'text-violet-700' : 'text-amber-600';
         const pendingBtnCls = isPending
-          ? ’bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm’
-          : ’bg-white hover:bg-violet-50 text-violet-700 border-violet-300’;
+          ? 'bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm'
+          : 'bg-white hover:bg-violet-50 text-violet-700 border-violet-300';
 
-        return ‘
-          <div class=”compact-active-top bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5”>
-            <div class=”bed-head-row flex items-center justify-between gap-1 shrink-0”>
-              <div class=”bed-name-group flex items-center gap-1.5 min-w-0”>
-                <span class=”bed-name-badge ${nameBadgeCls} px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0”>
+        return `
+          <div class="compact-active-top bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
+            <div class="bed-head-row flex items-center justify-between gap-1 shrink-0">
+              <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+                <span class="bed-name-badge ${nameBadgeCls} px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                   ${escapeHtml(bed.name)}
                 </span>
-                <span class=”bed-status-badge compact-hide hidden sm:inline-block ${statusBadgeCls} px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap”>
-                  ${isPending ? ’已針待處理’ : ’等候中’}
+                <span class="bed-status-badge compact-hide hidden sm:inline-block ${statusBadgeCls} px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
+                  ${isPending ? '已針待處理' : '等候中'}
                 </span>
               </div>
-              <button data-action=”clear” data-id=”${bed.id}” type=”button”
-                class=”bed-clear-btn px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-300 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0”>
+              <button data-action="clear" data-id="${bed.id}" type="button"
+                class="bed-clear-btn px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-300 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0">
                 清床
               </button>
             </div>
-            <div class=”bed-timer-box flex-1 min-h-0 flex flex-col justify-center gap-1.5”>
-              <div class=”bed-timer-pill flex items-center justify-between ${pillCls} rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 border”>
-                <span class=”bed-timer-label text-[10px] sm:text-xs font-bold ${labelCls}”>等</span>
-                <span class=”compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black ${timerCls} tabular-nums font-mono leading-none” data-wait-display=”${bed.id}”>
+            <div class="bed-timer-box flex-1 min-h-0 flex flex-col justify-center gap-1.5">
+              <div class="bed-timer-pill flex items-center justify-between ${pillCls} rounded-lg sm:rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 border">
+                <span class="bed-timer-label text-[10px] sm:text-xs font-bold ${labelCls}">等</span>
+                <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black ${timerCls} tabular-nums font-mono leading-none" data-wait-display="${bed.id}">
                   ${formatMMSS(timing.waitedSec)}
                 </span>
               </div>
-              <button data-action=”toggle-pending” data-id=”${bed.id}” type=”button”
-                class=”waiting-pending-btn ${pendingBtnCls} w-full py-1.5 sm:py-2 px-2 rounded-lg sm:rounded-xl border text-xs sm:text-sm font-extrabold transition active:scale-95 flex items-center justify-center gap-1 leading-tight”>
-                <span>${isPending ? ’? 已針待處理’ : ’已針待處理’}</span>
+              <button data-action="toggle-pending" data-id="${bed.id}" type="button"
+                class="waiting-pending-btn ${pendingBtnCls} w-full py-1.5 sm:py-2 px-2 rounded-lg sm:rounded-xl border text-xs sm:text-sm font-extrabold transition active:scale-95 flex items-center justify-center gap-1 leading-tight">
+                <span>${isPending ? '✓ 已針待處理' : '已針待處理'}</span>
               </button>
             </div>
           </div>
-        ‘;
+        `;
       }
 
       // 3. 留針時間到（超時警示）
-      if (bed.status === ’needling’ && isOvertime) {
-        return ‘
-          <div class=”compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1”>
-            <div class=”bed-top-wrap flex flex-col gap-1 shrink-0”>
-              <div class=”bed-head-row flex items-center justify-between gap-1”>
-                <div class=”bed-name-group flex items-center gap-1.5 min-w-0”>
-                  <span class=”bed-name-badge bg-red-600 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0”>
+      if (bed.status === 'needling' && isOvertime) {
+        return `
+          <div class="compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1">
+            <div class="bed-top-wrap flex flex-col gap-1 shrink-0">
+              <div class="bed-head-row flex items-center justify-between gap-1">
+                <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+                  <span class="bed-name-badge bg-red-600 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                     ${escapeHtml(bed.name)}
                   </span>
-                  <span class=”bed-status-badge compact-hide hidden sm:inline-block bg-red-100 text-red-700 border-red-300 animate-pulse px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap”>
+                  <span class="bed-status-badge compact-hide hidden sm:inline-block bg-red-100 text-red-700 border-red-300 animate-pulse px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
                     時間到
                   </span>
                 </div>
-                <button data-action=”clear” data-id=”${bed.id}” type=”button”
-                  class=”bed-clear-btn px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-red-600 hover:bg-red-700 text-white border border-red-600 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0”>
-                  ?清床
+                <button data-action="clear" data-id="${bed.id}" type="button"
+                  class="bed-clear-btn px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-red-600 hover:bg-red-700 text-white border border-red-600 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0">
+                  ✓清床
                 </button>
               </div>
-              <div class=”bed-timer-box”>
-                <div class=”bed-timer-pill flex items-center justify-between bg-red-100/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-red-300”>
-                  <span class=”bed-timer-label compact-hide text-[10px] sm:text-xs font-extrabold text-red-700”>超時</span>
-                  <span class=”compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-red-600 tabular-nums font-mono leading-none mx-auto sm:mx-0” data-overtime-display=”${bed.id}”>
+              <div class="bed-timer-box">
+                <div class="bed-timer-pill flex items-center justify-between bg-red-100/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-red-300">
+                  <span class="bed-timer-label compact-hide text-[10px] sm:text-xs font-extrabold text-red-700">超時</span>
+                  <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-red-600 tabular-nums font-mono leading-none mx-auto sm:mx-0" data-overtime-display="${bed.id}">
                     +${formatMMSS(timing.overtimeSec)}
                   </span>
                 </div>
               </div>
             </div>
-            <div class=”desktop-meta-text compact-hide flex items-center justify-between text-[10px] lg:text-xs text-red-700/90 px-0.5 tabular-nums”>
-              <span>已留 <strong data-needled-display=”${bed.id}”>${formatMMSS(timing.needledSec)}</strong></span>
+            <div class="desktop-meta-text compact-hide flex items-center justify-between text-[10px] lg:text-xs text-red-700/90 px-0.5 tabular-nums">
+              <span>已留 <strong data-needled-display="${bed.id}">${formatMMSS(timing.needledSec)}</strong></span>
               <span>預計 ${bed.targetMinutes}m</span>
             </div>
-            <button data-action=”clear” data-id=”${bed.id}” type=”button”
-              class=”desktop-overtime-btn compact-hide w-full py-1.5 sm:py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95”>
-              ? 完成取針並清床
+            <button data-action="clear" data-id="${bed.id}" type="button"
+              class="desktop-overtime-btn compact-hide w-full py-1.5 sm:py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
+              ✓ 完成取針並清床
             </button>
           </div>
-        ‘;
+        `;
       }
 
       // 4. 留針倒數中（直式與桌機顯示自訂加減列；手機橫放將 -30s / +30s 整合進倒數框兩側）
@@ -1334,45 +1334,45 @@
       const adjustButtonsHTML = adjusts.map((sec) => {
         const isMinus = sec < 0;
         const cls = isMinus
-          ? ’bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200’
-          : ’bg-cyan-50 hover:bg-cyan-100 text-[#0d4456] border-cyan-200’;
-        return ‘
-          <button data-action=”adjust” data-id=”${bed.id}” data-delta-sec=”${sec}” type=”button”
-            class=”${cls} py-1.5 sm:py-1 px-1 rounded-md sm:rounded-lg border text-xs font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap”>
+          ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'
+          : 'bg-cyan-50 hover:bg-cyan-100 text-[#0d4456] border-cyan-200';
+        return `
+          <button data-action="adjust" data-id="${bed.id}" data-delta-sec="${sec}" type="button"
+            class="${cls} py-1.5 sm:py-1 px-1 rounded-md sm:rounded-lg border text-xs font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap">
             ${formatDeltaLabel(sec)}
           </button>
-        ‘;
-      }).join(’’);
+        `;
+      }).join('');
 
-      return ‘
-        <div class=”compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1.5”>
-          <div class=”bed-top-wrap flex flex-col gap-1 shrink-0”>
-            <div class=”bed-head-row flex items-center justify-between gap-1”>
-              <div class=”bed-name-group flex items-center gap-1.5 min-w-0”>
-                <span class=”bed-name-badge bg-[#125B73] text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0”>
+      return `
+        <div class="compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1.5">
+          <div class="bed-top-wrap flex flex-col gap-1 shrink-0">
+            <div class="bed-head-row flex items-center justify-between gap-1">
+              <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+                <span class="bed-name-badge bg-[#125B73] text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                   ${escapeHtml(bed.name)}
                 </span>
-                <span class=”bed-status-badge compact-hide hidden sm:inline-block bg-cyan-100 text-[#0d4456] border-cyan-300 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap”>
+                <span class="bed-status-badge compact-hide hidden sm:inline-block bg-cyan-100 text-[#0d4456] border-cyan-300 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
                   留針中
                 </span>
               </div>
-              <button data-action=”clear” data-id=”${bed.id}” type=”button”
-                class=”bed-clear-btn px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-300 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0”>
+              <button data-action="clear" data-id="${bed.id}" type="button"
+                class="bed-clear-btn px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md sm:rounded-lg bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-300 text-[10px] sm:text-xs font-bold transition active:scale-95 shrink-0">
                 清床
               </button>
             </div>
-            <div class=”bed-timer-box”>
-              <div class=”bed-timer-pill flex items-center justify-between bg-cyan-50/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-cyan-200/80”>
-                <button data-action=”adjust” data-id=”${bed.id}” data-delta-sec=”-30” type=”button”
-                  class=”compact-inline-flex compact-inline-adjust hidden bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 items-center justify-center transition active:scale-95 tabular-nums shrink-0”>
+            <div class="bed-timer-box">
+              <div class="bed-timer-pill flex items-center justify-between bg-cyan-50/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-cyan-200/80">
+                <button data-action="adjust" data-id="${bed.id}" data-delta-sec="-30" type="button"
+                  class="compact-inline-flex compact-inline-adjust hidden bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 items-center justify-center transition active:scale-95 tabular-nums shrink-0">
                   -30s
                 </button>
-                <span class=”bed-timer-label compact-hide text-[10px] sm:text-xs font-bold text-[#0d4456]”>剩餘</span>
-                <span class=”compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-[#125B73] tabular-nums font-mono leading-none” data-remain-display=”${bed.id}”>
+                <span class="bed-timer-label compact-hide text-[10px] sm:text-xs font-bold text-[#0d4456]">剩餘</span>
+                <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-[#125B73] tabular-nums font-mono leading-none" data-remain-display="${bed.id}">
                   ${formatMMSS(timing.remainingSec)}
                 </span>
-                <button data-action=”adjust” data-id=”${bed.id}” data-delta-sec=”30” type=”button”
-                  class=”compact-inline-flex compact-inline-adjust hidden bg-cyan-100 hover:bg-cyan-200 text-[#0d4456] border border-cyan-300 items-center justify-center transition active:scale-95 tabular-nums shrink-0”>
+                <button data-action="adjust" data-id="${bed.id}" data-delta-sec="30" type="button"
+                  class="compact-inline-flex compact-inline-adjust hidden bg-cyan-100 hover:bg-cyan-200 text-[#0d4456] border border-cyan-300 items-center justify-center transition active:scale-95 tabular-nums shrink-0">
                   +30s
                 </button>
               </div>
@@ -1380,137 +1380,137 @@
           </div>
 
           <!-- 倒數即時加減微調按鈕（直式與桌機顯示，橫放隱藏改用上方 ±30s） -->
-          <div class=”compact-hide adjust-btn-grid grid gap-1.5 shrink-0” style=”--cols: ${adjusts.length};”>
+          <div class="compact-hide adjust-btn-grid grid gap-1.5 shrink-0" style="--cols: ${adjusts.length};">
             ${adjustButtonsHTML}
           </div>
 
           <!-- 留針進度條 -->
-          <div class=”shrink-0 space-y-0.5”>
-            <div class=”desktop-meta-text compact-hide flex items-center justify-between text-[10px] lg:text-xs text-slate-500 px-0.5 tabular-nums”>
+          <div class="shrink-0 space-y-0.5">
+            <div class="desktop-meta-text compact-hide flex items-center justify-between text-[10px] lg:text-xs text-slate-500 px-0.5 tabular-nums">
               <span>等 ${formatMMSS(timing.waitedSec)}</span>
-              <span>留 <strong class=”text-[#125B73]” data-needled-display=”${bed.id}”>${formatMMSS(timing.needledSec)}</strong>/${bed.targetMinutes}m</span>
+              <span>留 <strong class="text-[#125B73]" data-needled-display="${bed.id}">${formatMMSS(timing.needledSec)}</strong>/${bed.targetMinutes}m</span>
             </div>
-            <div class=”compact-progress w-full h-1.5 lg:h-2 bg-slate-200 rounded-full overflow-hidden”>
-              <div data-progress-bar=”${bed.id}” class=”h-full bg-[#125B73] transition-all duration-500 rounded-full” style=”width: ${timing.progress}%”></div>
+            <div class="compact-progress w-full h-1.5 lg:h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div data-progress-bar="${bed.id}" class="h-full bg-[#125B73] transition-all duration-500 rounded-full" style="width: ${timing.progress}%"></div>
             </div>
           </div>
         </div>
-      ‘;
+      `;
     }
 
     function createBedCardElement(bed) {
       const timing = getBedTiming(bed);
       const isOvertime = timing.isOvertime;
 
-      let cardClass = ’bg-white border-slate-200 border’;
-      if (bed.status === ’waiting’) {
+      let cardClass = 'bg-white border-slate-200 border';
+      if (bed.status === 'waiting') {
         cardClass = bed.needledPending
-          ? ’card-pending border-violet-500 border-2’
-          : ’card-waiting border-amber-400 border-2’;
-      } else if (bed.status === ’needling’ && !isOvertime) {
-        cardClass = ’card-needling border-[#125B73] border-2’;
-      } else if (bed.status === ’needling’ && isOvertime) {
-        cardClass = ’card-overtime border-red-600 border-2’;
+          ? 'card-pending border-violet-500 border-2'
+          : 'card-waiting border-amber-400 border-2';
+      } else if (bed.status === 'needling' && !isOvertime) {
+        cardClass = 'card-needling border-[#125B73] border-2';
+      } else if (bed.status === 'needling' && isOvertime) {
+        cardClass = 'card-overtime border-red-600 border-2';
       }
 
-      const card = document.createElement(’div’);
+      const card = document.createElement('div');
       card.dataset.bedCard = bed.id;
-      card.dataset.cardState = ‘${bed.status}-${isOvertime ? ’over’ : (bed.needledPending ? ’pending’ : ’normal’)}‘;
+      card.dataset.cardState = `${bed.status}-${isOvertime ? 'over' : (bed.needledPending ? 'pending' : 'normal')}`;
 
       const presets = state.presetMinutes.length > 0 ? state.presetMinutes : DEFAULT_PRESET_MINUTES;
       const presetButtons = presets.map((min) => {
-        const isActive = bed.status === ’needling’ && Number(bed.targetMinutes) === min;
+        const isActive = bed.status === 'needling' && Number(bed.targetMinutes) === min;
         const btnStyle = isActive
-          ? ’bg-[#125B73] text-white border-[#125B73] shadow-sm’
-          : ’bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/35’;
-        return ‘
-          <button data-action=”preset” data-id=”${bed.id}” data-min=”${min}” type=”button”
-            class=”${btnStyle} compact-btn compact-preset-btn py-1.5 sm:py-1.5 lg:py-2 px-0.5 rounded-md sm:rounded-lg border text-xs sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap”>
+          ? 'bg-[#125B73] text-white border-[#125B73] shadow-sm'
+          : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/35';
+        return `
+          <button data-action="preset" data-id="${bed.id}" data-min="${min}" type="button"
+            class="${btnStyle} compact-btn compact-preset-btn py-1.5 sm:py-1.5 lg:py-2 px-0.5 rounded-md sm:rounded-lg border text-xs sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-tight whitespace-nowrap">
             ${min}m
           </button>
-        ‘;
-      }).join(’’);
+        `;
+      }).join('');
 
       const tags = state.clinicalTags.length > 0 ? state.clinicalTags : DEFAULT_CLINICAL_TAGS;
 
       // 空床專屬結構：直式與桌機為「床號 → 治療 → 時間」；橫式自動用 CSS Grid 將時間上拉至床號旁，下方治療按鈕放大
-      if (bed.status === ’idle’) {
-        card.className = ‘${cardClass} compact-card compact-card-idle rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden‘;
-        const idleColsClass = tags.length <= 4 ? ’grid-cols-2’ : (tags.length <= 6 ? ’grid-cols-2 sm:grid-cols-3’ : ’grid-cols-2 sm:grid-cols-4’);
-        const idleTreatmentButtons = tags.map((tag) => ‘
-          <button data-action=”tag” data-id=”${bed.id}” data-tag=”${escapeHtml(tag.key)}” type=”button”
-            class=”idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-tight truncate px-1”>
-            ${tag.icon ? ‘<span class=”hidden lg:inline”>${escapeHtml(tag.icon)}</span>‘ : ’’}<span class=”truncate”>${escapeHtml(tag.key)}</span>
+      if (bed.status === 'idle') {
+        card.className = `${cardClass} compact-card compact-card-idle rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
+        const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
+        const idleTreatmentButtons = tags.map((tag) => `
+          <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
+            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-tight truncate px-1">
+            ${tag.icon ? `<span class="hidden lg:inline">${escapeHtml(tag.icon)}</span>` : ''}<span class="truncate">${escapeHtml(tag.key)}</span>
           </button>
-        ‘).join(’’);
+        `).join('');
 
-        card.innerHTML = ‘
-          <div class=”idle-head flex items-center justify-between gap-1 shrink-0”>
-            <div class=”flex items-center gap-1.5 min-w-0”>
-              <span class=”bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0”>
+        card.innerHTML = `
+          <div class="idle-head flex items-center justify-between gap-1 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                 ${escapeHtml(bed.name)}
               </span>
-              <span class=”bed-status-badge compact-hide hidden sm:inline-block bg-slate-100 text-slate-500 border-slate-200 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap”>
+              <span class="bed-status-badge compact-hide hidden sm:inline-block bg-slate-100 text-slate-500 border-slate-200 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
                 空床
               </span>
             </div>
-            <span class=”idle-hint-text compact-hide hidden sm:inline text-[9px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap”>
+            <span class="idle-hint-text compact-hide hidden sm:inline text-[9px] sm:text-[11px] text-slate-400 font-semibold whitespace-nowrap">
               選治療開始等候
             </span>
           </div>
-          <div class=”idle-treatments flex-1 min-h-0 flex flex-col”>
-            <div class=”idle-treatment-grid flex-1 min-h-0 grid ${idleColsClass} gap-1 sm:gap-1.5”>
+          <div class="idle-treatments flex-1 min-h-0 flex flex-col">
+            <div class="idle-treatment-grid flex-1 min-h-0 grid ${idleColsClass} gap-1 sm:gap-1.5">
               ${idleTreatmentButtons}
             </div>
           </div>
-          <div class=”idle-presets pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0”>
-            <div class=”preset-btn-grid grid gap-1.5 sm:gap-1.5” style=”--cols: ${presets.length};”>
+          <div class="idle-presets pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0">
+            <div class="preset-btn-grid grid gap-1.5 sm:gap-1.5" style="--cols: ${presets.length};">
               ${presetButtons}
             </div>
           </div>
-        ‘;
+        `;
         return card;
       }
 
       // 非空床（等候中／留針中／時間到）
-      card.className = ‘${cardClass} compact-card rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden‘;
+      card.className = `${cardClass} compact-card rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
       const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
-      const tagRowHTML = ‘
-        <div class=”active-tag-grid grid gap-1” style=”--cols: ${tags.length};”>
+      const tagRowHTML = `
+        <div class="active-tag-grid grid gap-1" style="--cols: ${tags.length};">
           ${tags.map((tag) => {
             const selected = activeTags.includes(tag.key);
             const tagStyle = selected
               ? (tag.activeClass || TAG_COLOR_PALETTE[0])
-              : ’bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200’;
-            return ‘
-              <button data-action=”tag” data-id=”${bed.id}” data-tag=”${escapeHtml(tag.key)}” type=”button”
-                class=”${tagStyle} compact-btn compact-tag-btn py-1 px-0.5 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-tight whitespace-nowrap”>
-                ${tag.icon ? ‘<span class=”hidden xl:inline”>${escapeHtml(tag.icon)}</span>‘ : ’’}<span>${escapeHtml(tag.key)}</span>
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+            return `
+              <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
+                class="${tagStyle} compact-btn compact-tag-btn py-1 px-0.5 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-tight whitespace-nowrap">
+                ${tag.icon ? `<span class="hidden xl:inline">${escapeHtml(tag.icon)}</span>` : ''}<span>${escapeHtml(tag.key)}</span>
               </button>
-            ‘;
-          }).join(’’)}
+            `;
+          }).join('')}
         </div>
-      ‘;
+      `;
 
-      card.innerHTML = ‘
+      card.innerHTML = `
         ${buildActiveTopHTML(bed, timing)}
-        <div class=”compact-active-controls flex flex-col gap-1.5 sm:gap-1.5 lg:gap-2 pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0”>
+        <div class="compact-active-controls flex flex-col gap-1.5 sm:gap-1.5 lg:gap-2 pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0">
           ${tagRowHTML}
-          <div class=”preset-btn-grid grid gap-1.5 sm:gap-1.5” style=”--cols: ${presets.length};”>
+          <div class="preset-btn-grid grid gap-1.5 sm:gap-1.5" style="--cols: ${presets.length};">
             ${presetButtons}
           </div>
         </div>
-      ‘;
+      `;
 
       return card;
     }
 
     function renderAllCards() {
-      const grid = document.getElementById(’board-grid’);
+      const grid = document.getElementById('board-grid');
       if (!grid) return;
 
       const beds = getSortedBeds();
-      grid.innerHTML = ’’;
+      grid.innerHTML = '';
       beds.forEach((bed) => {
         grid.appendChild(createBedCardElement(bed));
       });
@@ -1518,7 +1518,7 @@
 
     // ==================== 每秒更新倒數與超時播報 ====================
     function tickTimers() {
-      const clockEl = document.getElementById(’live-clock’);
+      const clockEl = document.getElementById('live-clock');
       if (clockEl) clockEl.textContent = formatClockHHMMSS(getSyncedNow());
 
       let needFullRerender = false;
@@ -1526,35 +1526,35 @@
 
       beds.forEach((bed) => {
         const timing = getBedTiming(bed);
-        const card = document.querySelector(‘[data-bed-card=”${bed.id}”]‘);
-        const expectedState = ‘${bed.status}-${timing.isOvertime ? ’over’ : (bed.needledPending ? ’pending’ : ’normal’)}‘;
+        const card = document.querySelector(`[data-bed-card="${bed.id}"]`);
+        const expectedState = `${bed.status}-${timing.isOvertime ? 'over' : (bed.needledPending ? 'pending' : 'normal')}`;
 
         if (card && card.dataset.cardState !== expectedState) {
           needFullRerender = true;
         }
 
-        if (bed.status === ’needling’ && timing.isOvertime) {
-          const announceKey = ‘${bed.id}_${bed.needlingStartAt}_${bed.targetMinutes}‘;
+        if (bed.status === 'needling' && timing.isOvertime) {
+          const announceKey = `${bed.id}_${bed.needlingStartAt}_${bed.targetMinutes}`;
           if (!state.announcedOvertime.has(announceKey)) {
             state.announcedOvertime.add(announceKey);
-            speakText(‘${bed.name}，留針時間到了，請協助取針‘);
+            speakText(`${bed.name}，留針時間到了，請協助取針`);
           }
         }
 
-        const waitEl = document.querySelector(‘[data-wait-display=”${bed.id}”]‘);
+        const waitEl = document.querySelector(`[data-wait-display="${bed.id}"]`);
         if (waitEl) waitEl.textContent = formatMMSS(timing.waitedSec);
 
-        const remainEl = document.querySelector(‘[data-remain-display=”${bed.id}”]‘);
+        const remainEl = document.querySelector(`[data-remain-display="${bed.id}"]`);
         if (remainEl) remainEl.textContent = formatMMSS(timing.remainingSec);
 
-        const overtimeEl = document.querySelector(‘[data-overtime-display=”${bed.id}”]‘);
-        if (overtimeEl) overtimeEl.textContent = ‘+${formatMMSS(timing.overtimeSec)}‘;
+        const overtimeEl = document.querySelector(`[data-overtime-display="${bed.id}"]`);
+        if (overtimeEl) overtimeEl.textContent = `+${formatMMSS(timing.overtimeSec)}`;
 
-        const needledEl = document.querySelector(‘[data-needled-display=”${bed.id}”]‘);
+        const needledEl = document.querySelector(`[data-needled-display="${bed.id}"]`);
         if (needledEl) needledEl.textContent = formatMMSS(timing.needledSec);
 
-        const barEl = document.querySelector(‘[data-progress-bar=”${bed.id}”]‘);
-        if (barEl) barEl.style.width = ‘${timing.progress}%‘;
+        const barEl = document.querySelector(`[data-progress-bar="${bed.id}"]`);
+        if (barEl) barEl.style.width = `${timing.progress}%`;
       });
 
       if (needFullRerender) renderAllCards();
@@ -1562,228 +1562,228 @@
 
     // ==================== 床位、治療項目與預設時間管理彈窗 ====================
     function renderManageBedsList() {
-      const list = document.getElementById(’manage-beds-list’);
+      const list = document.getElementById('manage-beds-list');
       if (!list) return;
       const beds = getSortedBeds();
-      list.innerHTML = beds.map((bed) => ‘
-        <div class=”flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200”>
-          <input type=”text” data-rename-bed=”${bed.id}” value=”${escapeHtml(bed.name)}”
-            class=”flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]” />
-          <button type=”button” data-save-bed-name=”${bed.id}”
-            class=”px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold”>
+      list.innerHTML = beds.map((bed) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <input type="text" data-rename-bed="${bed.id}" value="${escapeHtml(bed.name)}"
+            class="flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+          <button type="button" data-save-bed-name="${bed.id}"
+            class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
             儲存
           </button>
-          <button type=”button” data-delete-bed=”${bed.id}”
-            class=”px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold”>
+          <button type="button" data-delete-bed="${bed.id}"
+            class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
             刪除
           </button>
         </div>
-      ‘).join(’’);
+      `).join('');
     }
 
     function renderManageTagsList() {
-      const list = document.getElementById(’manage-tags-list’);
+      const list = document.getElementById('manage-tags-list');
       if (!list) return;
       const tags = state.clinicalTags;
-      list.innerHTML = tags.map((tag, idx) => ‘
-        <div class=”flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200”>
-          <span class=”w-6 text-center text-sm shrink-0”>${escapeHtml(tag.icon || ’???’)}</span>
-          <input type=”text” data-rename-tag-idx=”${idx}” value=”${escapeHtml(tag.key)}”
-            class=”flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]” />
-          <button type=”button” data-save-tag-idx=”${idx}”
-            class=”px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold”>
+      list.innerHTML = tags.map((tag, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="w-6 text-center text-sm shrink-0">${escapeHtml(tag.icon || '🏷️')}</span>
+          <input type="text" data-rename-tag-idx="${idx}" value="${escapeHtml(tag.key)}"
+            class="flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+          <button type="button" data-save-tag-idx="${idx}"
+            class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
             儲存
           </button>
-          <button type=”button” data-delete-tag-idx=”${idx}”
-            class=”px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold”>
+          <button type="button" data-delete-tag-idx="${idx}"
+            class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
             刪除
           </button>
         </div>
-      ‘).join(’’);
+      `).join('');
     }
 
     function renderManageTimesList() {
-      const list = document.getElementById(’manage-times-list’);
+      const list = document.getElementById('manage-times-list');
       if (!list) return;
       const presets = state.presetMinutes;
-      list.innerHTML = presets.map((min, idx) => ‘
-        <div class=”flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200”>
-          <input type=”number” step=”0.5” min=”0.5” data-rename-time-idx=”${idx}” value=”${min}”
-            class=”w-24 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73] tabular-nums” />
-          <span class=”flex-1 text-xs font-semibold text-slate-500 tabular-nums”>
+      list.innerHTML = presets.map((min, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <input type="number" step="0.5" min="0.5" data-rename-time-idx="${idx}" value="${min}"
+            class="w-24 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73] tabular-nums" />
+          <span class="flex-1 text-xs font-semibold text-slate-500 tabular-nums">
             分鐘（${formatMMSS(Math.round(min * 60))}）
           </span>
-          <button type=”button” data-save-time-idx=”${idx}”
-            class=”px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold”>
+          <button type="button" data-save-time-idx="${idx}"
+            class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
             儲存
           </button>
-          <button type=”button” data-delete-time-idx=”${idx}”
-            class=”px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold”>
+          <button type="button" data-delete-time-idx="${idx}"
+            class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
             刪除
           </button>
         </div>
-      ‘).join(’’);
+      `).join('');
     }
 
     function renderManageAdjustList() {
-      const list = document.getElementById(’manage-adjust-list’);
+      const list = document.getElementById('manage-adjust-list');
       if (!list) return;
       const adjusts = state.adjustSeconds;
       list.innerHTML = adjusts.map((sec, idx) => {
         const isMinus = sec < 0;
-        const badgeCls = isMinus ? ’bg-rose-100 text-rose-700’ : ’bg-cyan-100 text-[#0d4456]’;
-        return ‘
-          <div class=”flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200”>
-            <span class=”${badgeCls} px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums w-16 text-center shrink-0”>
+        const badgeCls = isMinus ? 'bg-rose-100 text-rose-700' : 'bg-cyan-100 text-[#0d4456]';
+        return `
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="${badgeCls} px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums w-16 text-center shrink-0">
               ${formatDeltaLabel(sec)}
             </span>
-            <input type=”number” step=”5” data-rename-adjust-idx=”${idx}” value=”${sec}”
-              class=”w-20 px-2 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73] tabular-nums” />
-            <span class=”flex-1 text-xs font-semibold text-slate-500”>秒</span>
-            <button type=”button” data-save-adjust-idx=”${idx}”
-              class=”px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold”>
+            <input type="number" step="5" data-rename-adjust-idx="${idx}" value="${sec}"
+              class="w-20 px-2 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73] tabular-nums" />
+            <span class="flex-1 text-xs font-semibold text-slate-500">秒</span>
+            <button type="button" data-save-adjust-idx="${idx}"
+              class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
               儲存
             </button>
-            <button type=”button” data-delete-adjust-idx=”${idx}”
-              class=”px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold”>
+            <button type="button" data-delete-adjust-idx="${idx}"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">
               刪除
             </button>
           </div>
-        ‘;
-      }).join(’’);
+        `;
+      }).join('');
     }
 
     function switchManageTab(tab) {
-      const activeCls = ’py-1.5 rounded-xl bg-white text-[#0e4a5e] shadow-xs text-xs sm:text-sm font-extrabold transition’;
-      const inactiveCls = ’py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition’;
+      const activeCls = 'py-1.5 rounded-xl bg-white text-[#0e4a5e] shadow-xs text-xs sm:text-sm font-extrabold transition';
+      const inactiveCls = 'py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition';
 
-      const btnBeds = document.getElementById(’tab-btn-beds’);
-      const btnTags = document.getElementById(’tab-btn-tags’);
-      const btnTimes = document.getElementById(’tab-btn-times’);
-      const btnAdjust = document.getElementById(’tab-btn-adjust’);
-      const panelBeds = document.getElementById(’tab-panel-beds’);
-      const panelTags = document.getElementById(’tab-panel-tags’);
-      const panelTimes = document.getElementById(’tab-panel-times’);
-      const panelAdjust = document.getElementById(’tab-panel-adjust’);
-      const resetBeds = document.getElementById(’btn-reset-default-beds’);
-      const resetTags = document.getElementById(’btn-reset-default-tags’);
-      const resetTimes = document.getElementById(’btn-reset-default-times’);
-      const resetAdjust = document.getElementById(’btn-reset-default-adjust’);
+      const btnBeds = document.getElementById('tab-btn-beds');
+      const btnTags = document.getElementById('tab-btn-tags');
+      const btnTimes = document.getElementById('tab-btn-times');
+      const btnAdjust = document.getElementById('tab-btn-adjust');
+      const panelBeds = document.getElementById('tab-panel-beds');
+      const panelTags = document.getElementById('tab-panel-tags');
+      const panelTimes = document.getElementById('tab-panel-times');
+      const panelAdjust = document.getElementById('tab-panel-adjust');
+      const resetBeds = document.getElementById('btn-reset-default-beds');
+      const resetTags = document.getElementById('btn-reset-default-tags');
+      const resetTimes = document.getElementById('btn-reset-default-times');
+      const resetAdjust = document.getElementById('btn-reset-default-adjust');
 
-      btnBeds.className = tab === ’beds’ ? activeCls : inactiveCls;
-      btnTags.className = tab === ’tags’ ? activeCls : inactiveCls;
-      btnTimes.className = tab === ’times’ ? activeCls : inactiveCls;
-      btnAdjust.className = tab === ’adjust’ ? activeCls : inactiveCls;
+      btnBeds.className = tab === 'beds' ? activeCls : inactiveCls;
+      btnTags.className = tab === 'tags' ? activeCls : inactiveCls;
+      btnTimes.className = tab === 'times' ? activeCls : inactiveCls;
+      btnAdjust.className = tab === 'adjust' ? activeCls : inactiveCls;
 
-      panelBeds.classList.toggle(’hidden’, tab !== ’beds’);
-      panelTags.classList.toggle(’hidden’, tab !== ’tags’);
-      panelTimes.classList.toggle(’hidden’, tab !== ’times’);
-      panelAdjust.classList.toggle(’hidden’, tab !== ’adjust’);
+      panelBeds.classList.toggle('hidden', tab !== 'beds');
+      panelTags.classList.toggle('hidden', tab !== 'tags');
+      panelTimes.classList.toggle('hidden', tab !== 'times');
+      panelAdjust.classList.toggle('hidden', tab !== 'adjust');
 
-      resetBeds.classList.toggle(’hidden’, tab !== ’beds’);
-      resetTags.classList.toggle(’hidden’, tab !== ’tags’);
-      resetTimes.classList.toggle(’hidden’, tab !== ’times’);
-      resetAdjust.classList.toggle(’hidden’, tab !== ’adjust’);
+      resetBeds.classList.toggle('hidden', tab !== 'beds');
+      resetTags.classList.toggle('hidden', tab !== 'tags');
+      resetTimes.classList.toggle('hidden', tab !== 'times');
+      resetAdjust.classList.toggle('hidden', tab !== 'adjust');
 
-      if (tab === ’tags’) renderManageTagsList();
-      else if (tab === ’times’) renderManageTimesList();
-      else if (tab === ’adjust’) renderManageAdjustList();
+      if (tab === 'tags') renderManageTagsList();
+      else if (tab === 'times') renderManageTimesList();
+      else if (tab === 'adjust') renderManageAdjustList();
       else renderManageBedsList();
     }
 
     // ==================== 事件委派與按鈕綁定 ====================
     function bindEvents() {
-      const grid = document.getElementById(’board-grid’);
+      const grid = document.getElementById('board-grid');
       if (grid) {
-        grid.addEventListener(’click’, (e) => {
-          const btn = e.target.closest(’button[data-action]’);
+        grid.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action]');
           if (!btn) return;
           const action = btn.dataset.action;
           const bedId = btn.dataset.id;
 
-          if (action === ’wait’) startWaiting(bedId);
-          else if (action === ’toggle-pending’) toggleNeedledPending(bedId);
-          else if (action === ’preset’) startNeedling(bedId, Number(btn.dataset.min));
-          else if (action === ’adjust’) adjustNeedlingTime(bedId, Number(btn.dataset.deltaSec));
-          else if (action === ’clear’) clearBed(bedId);
-          else if (action === ’tag’) toggleTag(bedId, btn.dataset.tag);
+          if (action === 'wait') startWaiting(bedId);
+          else if (action === 'toggle-pending') toggleNeedledPending(bedId);
+          else if (action === 'preset') startNeedling(bedId, Number(btn.dataset.min));
+          else if (action === 'adjust') adjustNeedlingTime(bedId, Number(btn.dataset.deltaSec));
+          else if (action === 'clear') clearBed(bedId);
+          else if (action === 'tag') toggleTag(bedId, btn.dataset.tag);
         });
       }
 
       // 語音切換
-      document.getElementById(’btn-voice-toggle’)?.addEventListener(’click’, () => {
+      document.getElementById('btn-voice-toggle')?.addEventListener('click', () => {
         state.voiceEnabled = !state.voiceEnabled;
         updateVoiceButtonUI();
-        showToast(state.voiceEnabled ? ’已開啟語音提醒’ : ’已切換為靜音模式’, ’info’);
+        showToast(state.voiceEnabled ? '已開啟語音提醒' : '已切換為靜音模式', 'info');
       });
 
       // 測試音效（同時解鎖瀏覽器音效限制）
-      document.getElementById(’btn-test-sound’)?.addEventListener(’click’, () => {
+      document.getElementById('btn-test-sound')?.addEventListener('click', () => {
         const prev = state.voiceEnabled;
         state.voiceEnabled = true;
-        speakText(’音效測試正常，床2留針時間到了’);
+        speakText('音效測試正常，床2留針時間到了');
         state.voiceEnabled = prev;
-        showToast(’已播放測試提示音與語音’, ’success’);
+        showToast('已播放測試提示音與語音', 'success');
       });
 
       // 床位、治療項目與時間設定視窗
-      const modalBeds = document.getElementById(’modal-beds’);
-      document.getElementById(’btn-manage-beds’)?.addEventListener(’click’, () => {
-        switchManageTab(’beds’);
-        modalBeds.classList.remove(’hidden’);
-        modalBeds.classList.add(’flex’);
+      const modalBeds = document.getElementById('modal-beds');
+      document.getElementById('btn-manage-beds')?.addEventListener('click', () => {
+        switchManageTab('beds');
+        modalBeds.classList.remove('hidden');
+        modalBeds.classList.add('flex');
       });
 
-      document.getElementById(’tab-btn-beds’)?.addEventListener(’click’, () => switchManageTab(’beds’));
-      document.getElementById(’tab-btn-tags’)?.addEventListener(’click’, () => switchManageTab(’tags’));
-      document.getElementById(’tab-btn-times’)?.addEventListener(’click’, () => switchManageTab(’times’));
-      document.getElementById(’tab-btn-adjust’)?.addEventListener(’click’, () => switchManageTab(’adjust’));
+      document.getElementById('tab-btn-beds')?.addEventListener('click', () => switchManageTab('beds'));
+      document.getElementById('tab-btn-tags')?.addEventListener('click', () => switchManageTab('tags'));
+      document.getElementById('tab-btn-times')?.addEventListener('click', () => switchManageTab('times'));
+      document.getElementById('tab-btn-adjust')?.addEventListener('click', () => switchManageTab('adjust'));
 
       const closeBedsModal = () => {
-        modalBeds.classList.add(’hidden’);
-        modalBeds.classList.remove(’flex’);
+        modalBeds.classList.add('hidden');
+        modalBeds.classList.remove('flex');
       };
-      document.getElementById(’btn-close-beds-modal’)?.addEventListener(’click’, closeBedsModal);
-      document.getElementById(’btn-done-beds-modal’)?.addEventListener(’click’, closeBedsModal);
+      document.getElementById('btn-close-beds-modal')?.addEventListener('click', closeBedsModal);
+      document.getElementById('btn-done-beds-modal')?.addEventListener('click', closeBedsModal);
 
       // 新增床位
-      document.getElementById(’btn-add-bed’)?.addEventListener(’click’, async () => {
-        const input = document.getElementById(’input-new-bed-name’);
-        const name = (input?.value || ’’).trim();
+      document.getElementById('btn-add-bed')?.addEventListener('click', async () => {
+        const input = document.getElementById('input-new-bed-name');
+        const name = (input?.value || '').trim();
         if (!name) {
-          showToast(’請輸入床位名稱’, ’warn’);
+          showToast('請輸入床位名稱', 'warn');
           return;
         }
-        const id = ‘custom-${Date.now()}‘;
+        const id = `custom-${Date.now()}`;
         const order = Object.keys(state.beds).length;
         await saveBedToCloud(createEmptyBed(id, name, order));
-        input.value = ’’;
+        input.value = '';
         renderManageBedsList();
-        showToast(‘已新增 ${name}‘, ’success’);
+        showToast(`已新增 ${name}`, 'success');
       });
 
       // 修改／刪除床位
-      document.getElementById(’manage-beds-list’)?.addEventListener(’click’, async (e) => {
-        const saveBtn = e.target.closest(’button[data-save-bed-name]’);
+      document.getElementById('manage-beds-list')?.addEventListener('click', async (e) => {
+        const saveBtn = e.target.closest('button[data-save-bed-name]');
         if (saveBtn) {
           const bedId = saveBtn.dataset.saveBedName;
-          const input = document.querySelector(‘input[data-rename-bed=”${bedId}”]‘);
-          const newName = (input?.value || ’’).trim();
+          const input = document.querySelector(`input[data-rename-bed="${bedId}"]`);
+          const newName = (input?.value || '').trim();
           if (!newName || !state.beds[bedId]) return;
           await saveBedToCloud({ ...state.beds[bedId], name: newName });
-          showToast(‘已更新名稱為 ${newName}‘, ’success’);
+          showToast(`已更新名稱為 ${newName}`, 'success');
           return;
         }
-        const delBtn = e.target.closest(’button[data-delete-bed]’);
+        const delBtn = e.target.closest('button[data-delete-bed]');
         if (delBtn) {
           const bedId = delBtn.dataset.deleteBed;
           await deleteBedFromCloud(bedId);
-          showToast(’已刪除床位’, ’info’);
+          showToast('已刪除床位', 'info');
         }
       });
 
       // 重設預設 6 床
-      document.getElementById(’btn-reset-default-beds’)?.addEventListener(’click’, async () => {
+      document.getElementById('btn-reset-default-beds')?.addEventListener('click', async () => {
         const currentIds = Object.keys(state.beds);
         for (const id of currentIds) {
           if (!Object.prototype.hasOwnProperty.call(FIXED_ORDER_MAP, id)) {
@@ -1794,213 +1794,213 @@
           await saveBedToCloud(createEmptyBed(b.id, b.name, b.order));
         }
         renderManageBedsList();
-        showToast(’已重設為預設 6 床（床2、床3、床5、坐1、坐2、床1）’, ’success’);
+        showToast('已重設為預設 6 床（床2、床3、床5、坐1、坐2、床1）', 'success');
       });
 
       // 新增治療項目
-      document.getElementById(’btn-add-tag’)?.addEventListener(’click’, async () => {
-        const input = document.getElementById(’input-new-tag-name’);
-        const name = (input?.value || ’’).trim();
+      document.getElementById('btn-add-tag')?.addEventListener('click', async () => {
+        const input = document.getElementById('input-new-tag-name');
+        const name = (input?.value || '').trim();
         if (!name) {
-          showToast(’請輸入治療項目名稱’, ’warn’);
+          showToast('請輸入治療項目名稱', 'warn');
           return;
         }
         if (state.clinicalTags.some((t) => t.key === name)) {
-          showToast(’已有相同的治療項目’, ’warn’);
+          showToast('已有相同的治療項目', 'warn');
           return;
         }
         const nextTags = [
           ...state.clinicalTags,
           {
             key: name,
-            icon: ’???’,
+            icon: '🏷️',
             activeClass: TAG_COLOR_PALETTE[state.clinicalTags.length % TAG_COLOR_PALETTE.length]
           }
         ];
         await saveTagsToCloud(nextTags);
-        input.value = ’’;
-        showToast(‘已新增治療項目「${name}」‘, ’success’);
+        input.value = '';
+        showToast(`已新增治療項目「${name}」`, 'success');
       });
 
       // 修改／刪除治療項目
-      document.getElementById(’manage-tags-list’)?.addEventListener(’click’, async (e) => {
-        const saveBtn = e.target.closest(’button[data-save-tag-idx]’);
+      document.getElementById('manage-tags-list')?.addEventListener('click', async (e) => {
+        const saveBtn = e.target.closest('button[data-save-tag-idx]');
         if (saveBtn) {
           const idx = Number(saveBtn.dataset.saveTagIdx);
-          const input = document.querySelector(‘input[data-rename-tag-idx=”${idx}”]‘);
-          const newName = (input?.value || ’’).trim();
+          const input = document.querySelector(`input[data-rename-tag-idx="${idx}"]`);
+          const newName = (input?.value || '').trim();
           if (!newName) {
-            showToast(’治療項目名稱不可為空’, ’warn’);
+            showToast('治療項目名稱不可為空', 'warn');
             return;
           }
           if (state.clinicalTags.some((t, i) => i !== idx && t.key === newName)) {
-            showToast(’已有相同的治療項目’, ’warn’);
+            showToast('已有相同的治療項目', 'warn');
             return;
           }
           const nextTags = state.clinicalTags.map((t, i) => (i === idx ? { ...t, key: newName } : t));
           await saveTagsToCloud(nextTags);
-          showToast(‘已更新為「${newName}」‘, ’success’);
+          showToast(`已更新為「${newName}」`, 'success');
           return;
         }
-        const delBtn = e.target.closest(’button[data-delete-tag-idx]’);
+        const delBtn = e.target.closest('button[data-delete-tag-idx]');
         if (delBtn) {
           if (state.clinicalTags.length <= 1) {
-            showToast(’至少需保留 1 個治療項目’, ’warn’);
+            showToast('至少需保留 1 個治療項目', 'warn');
             return;
           }
           const idx = Number(delBtn.dataset.deleteTagIdx);
           const nextTags = state.clinicalTags.filter((_, i) => i !== idx);
           await saveTagsToCloud(nextTags);
-          showToast(’已刪除治療項目’, ’info’);
+          showToast('已刪除治療項目', 'info');
         }
       });
 
       // 重設預設 6 項治療
-      document.getElementById(’btn-reset-default-tags’)?.addEventListener(’click’, async () => {
+      document.getElementById('btn-reset-default-tags')?.addEventListener('click', async () => {
         await saveTagsToCloud(DEFAULT_CLINICAL_TAGS.map((t) => ({ ...t })));
-        showToast(’已重設為預設 6 項治療’, ’success’);
+        showToast('已重設為預設 6 項治療', 'success');
       });
 
       // 新增預設時間
-      document.getElementById(’btn-add-preset’)?.addEventListener(’click’, async () => {
-        const input = document.getElementById(’input-new-preset-min’);
+      document.getElementById('btn-add-preset')?.addEventListener('click', async () => {
+        const input = document.getElementById('input-new-preset-min');
         const val = Math.round(Number(input?.value) * 10) / 10;
         if (!Number.isFinite(val) || val < 0.5) {
-          showToast(’請輸入大於或等於 0.5 的分鐘數’, ’warn’);
+          showToast('請輸入大於或等於 0.5 的分鐘數', 'warn');
           return;
         }
         if (state.presetMinutes.includes(val)) {
-          showToast(’已有相同的時間選項’, ’warn’);
+          showToast('已有相同的時間選項', 'warn');
           return;
         }
         const nextList = [...state.presetMinutes, val].sort((a, b) => a - b);
         await savePresetMinutesToCloud(nextList);
-        input.value = ’’;
-        showToast(‘已新增 ${val}m‘, ’success’);
+        input.value = '';
+        showToast(`已新增 ${val}m`, 'success');
       });
 
       // 修改／刪除預設時間
-      document.getElementById(’manage-times-list’)?.addEventListener(’click’, async (e) => {
-        const saveBtn = e.target.closest(’button[data-save-time-idx]’);
+      document.getElementById('manage-times-list')?.addEventListener('click', async (e) => {
+        const saveBtn = e.target.closest('button[data-save-time-idx]');
         if (saveBtn) {
           const idx = Number(saveBtn.dataset.saveTimeIdx);
-          const input = document.querySelector(‘input[data-rename-time-idx=”${idx}”]‘);
+          const input = document.querySelector(`input[data-rename-time-idx="${idx}"]`);
           const val = Math.round(Number(input?.value) * 10) / 10;
           if (!Number.isFinite(val) || val < 0.5) {
-            showToast(’分鐘數需大於或等於 0.5’, ’warn’);
+            showToast('分鐘數需大於或等於 0.5', 'warn');
             return;
           }
           if (state.presetMinutes.some((m, i) => i !== idx && m === val)) {
-            showToast(’已有相同的時間選項’, ’warn’);
+            showToast('已有相同的時間選項', 'warn');
             return;
           }
           const nextList = state.presetMinutes
             .map((m, i) => (i === idx ? val : m))
             .sort((a, b) => a - b);
           await savePresetMinutesToCloud(nextList);
-          showToast(‘已更新為 ${val}m‘, ’success’);
+          showToast(`已更新為 ${val}m`, 'success');
           return;
         }
-        const delBtn = e.target.closest(’button[data-delete-time-idx]’);
+        const delBtn = e.target.closest('button[data-delete-time-idx]');
         if (delBtn) {
           if (state.presetMinutes.length <= 1) {
-            showToast(’至少需保留 1 個預設時間’, ’warn’);
+            showToast('至少需保留 1 個預設時間', 'warn');
             return;
           }
           const idx = Number(delBtn.dataset.deleteTimeIdx);
           const nextList = state.presetMinutes.filter((_, i) => i !== idx);
           await savePresetMinutesToCloud(nextList);
-          showToast(’已刪除時間選項’, ’info’);
+          showToast('已刪除時間選項', 'info');
         }
       });
 
       // 重設預設時間
-      document.getElementById(’btn-reset-default-times’)?.addEventListener(’click’, async () => {
+      document.getElementById('btn-reset-default-times')?.addEventListener('click', async () => {
         await savePresetMinutesToCloud([...DEFAULT_PRESET_MINUTES]);
-        showToast(’已重設為預設時間（4.5m / 9.5m / 14.5m / 25m）’, ’success’);
+        showToast('已重設為預設時間（4.5m / 9.5m / 14.5m / 25m）', 'success');
       });
 
       // 新增倒數加減微調時間
-      document.getElementById(’btn-add-adjust’)?.addEventListener(’click’, async () => {
-        const sign = document.getElementById(’select-adjust-sign’)?.value === ’-’ ? -1 : 1;
-        const rawVal = Number(document.getElementById(’input-new-adjust-val’)?.value);
-        const unit = document.getElementById(’select-adjust-unit’)?.value;
+      document.getElementById('btn-add-adjust')?.addEventListener('click', async () => {
+        const sign = document.getElementById('select-adjust-sign')?.value === '-' ? -1 : 1;
+        const rawVal = Number(document.getElementById('input-new-adjust-val')?.value);
+        const unit = document.getElementById('select-adjust-unit')?.value;
         if (!Number.isFinite(rawVal) || rawVal <= 0) {
-          showToast(’請輸入大於 0 的時間數值’, ’warn’);
+          showToast('請輸入大於 0 的時間數值', 'warn');
           return;
         }
-        const sec = Math.round(rawVal * (unit === ’min’ ? 60 : 1)) * sign;
+        const sec = Math.round(rawVal * (unit === 'min' ? 60 : 1)) * sign;
         if (state.adjustSeconds.includes(sec)) {
-          showToast(’已有相同的加減按鈕’, ’warn’);
+          showToast('已有相同的加減按鈕', 'warn');
           return;
         }
         const nextList = [...state.adjustSeconds, sec].sort((a, b) => a - b);
         await saveAdjustSecondsToCloud(nextList);
-        const input = document.getElementById(’input-new-adjust-val’);
-        if (input) input.value = ’’;
-        showToast(‘已新增 ${formatDeltaLabel(sec)}‘, ’success’);
+        const input = document.getElementById('input-new-adjust-val');
+        if (input) input.value = '';
+        showToast(`已新增 ${formatDeltaLabel(sec)}`, 'success');
       });
 
       // 修改／刪除倒數加減微調時間
-      document.getElementById(’manage-adjust-list’)?.addEventListener(’click’, async (e) => {
-        const saveBtn = e.target.closest(’button[data-save-adjust-idx]’);
+      document.getElementById('manage-adjust-list')?.addEventListener('click', async (e) => {
+        const saveBtn = e.target.closest('button[data-save-adjust-idx]');
         if (saveBtn) {
           const idx = Number(saveBtn.dataset.saveAdjustIdx);
-          const input = document.querySelector(‘input[data-rename-adjust-idx=”${idx}”]‘);
+          const input = document.querySelector(`input[data-rename-adjust-idx="${idx}"]`);
           const sec = Math.round(Number(input?.value));
           if (!Number.isFinite(sec) || sec === 0) {
-            showToast(’請輸入非 0 的秒數（負數為減、正數為加）’, ’warn’);
+            showToast('請輸入非 0 的秒數（負數為減、正數為加）', 'warn');
             return;
           }
           if (state.adjustSeconds.some((v, i) => i !== idx && v === sec)) {
-            showToast(’已有相同的加減按鈕’, ’warn’);
+            showToast('已有相同的加減按鈕', 'warn');
             return;
           }
           const nextList = state.adjustSeconds
             .map((v, i) => (i === idx ? sec : v))
             .sort((a, b) => a - b);
           await saveAdjustSecondsToCloud(nextList);
-          showToast(‘已更新為 ${formatDeltaLabel(sec)}‘, ’success’);
+          showToast(`已更新為 ${formatDeltaLabel(sec)}`, 'success');
           return;
         }
-        const delBtn = e.target.closest(’button[data-delete-adjust-idx]’);
+        const delBtn = e.target.closest('button[data-delete-adjust-idx]');
         if (delBtn) {
           if (state.adjustSeconds.length <= 1) {
-            showToast(’至少需保留 1 個加減按鈕’, ’warn’);
+            showToast('至少需保留 1 個加減按鈕', 'warn');
             return;
           }
           const idx = Number(delBtn.dataset.deleteAdjustIdx);
           const nextList = state.adjustSeconds.filter((_, i) => i !== idx);
           await saveAdjustSecondsToCloud(nextList);
-          showToast(’已刪除加減按鈕’, ’info’);
+          showToast('已刪除加減按鈕', 'info');
         }
       });
 
       // 重設預設加減時間
-      document.getElementById(’btn-reset-default-adjust’)?.addEventListener(’click’, async () => {
+      document.getElementById('btn-reset-default-adjust')?.addEventListener('click', async () => {
         await saveAdjustSecondsToCloud([...DEFAULT_ADJUST_SECONDS]);
-        showToast(’已重設為預設加減（-1m / -30s / +30s / +1m）’, ’success’);
+        showToast('已重設為預設加減（-1m / -30s / +30s / +1m）', 'success');
       });
 
       // 全部清床確認視窗
-      const modalClear = document.getElementById(’modal-confirm-clear’);
-      document.getElementById(’btn-clear-all’)?.addEventListener(’click’, () => {
-        modalClear.classList.remove(’hidden’);
-        modalClear.classList.add(’flex’);
+      const modalClear = document.getElementById('modal-confirm-clear');
+      document.getElementById('btn-clear-all')?.addEventListener('click', () => {
+        modalClear.classList.remove('hidden');
+        modalClear.classList.add('flex');
       });
       const closeClearModal = () => {
-        modalClear.classList.add(’hidden’);
-        modalClear.classList.remove(’flex’);
+        modalClear.classList.add('hidden');
+        modalClear.classList.remove('flex');
       };
-      document.getElementById(’btn-cancel-clear-all’)?.addEventListener(’click’, closeClearModal);
-      document.getElementById(’btn-confirm-clear-all’)?.addEventListener(’click’, async () => {
+      document.getElementById('btn-cancel-clear-all')?.addEventListener('click', closeClearModal);
+      document.getElementById('btn-confirm-clear-all')?.addEventListener('click', async () => {
         closeClearModal();
         await clearAllBeds();
       });
     }
 
     // ==================== 啟動應用程式 ====================
-    window.addEventListener(’DOMContentLoaded’, () => {
+    window.addEventListener('DOMContentLoaded', () => {
       updateVoiceButtonUI();
       bindEvents();
       initCloudSync();
@@ -2010,3 +2010,4 @@
   </script>
 </body>
 </html>
+```
