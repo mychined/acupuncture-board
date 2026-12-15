@@ -60,7 +60,7 @@
       border-radius: 9999px;
     }
 
-    /* 手機直向（窄螢幕 < 640px）時，時間與加減按鈕改為 2 欄大按鈕、治療項目改為 3 欄，避免擁擠誤觸 */
+    /* 手機直向與 8.5 吋電子書／平板直向（寬度 < 1024px）：時間按鈕採 2 欄大按鈕，點擊面積加倍、不擠字 */
     .preset-btn-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -71,13 +71,16 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     @media (min-width: 640px) {
-      .preset-btn-grid {
-        grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-      }
       .active-tag-grid {
         grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
       }
       .adjust-btn-grid {
+        grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+      }
+    }
+    /* 桌電寬螢幕（>= 1024px）或手機橫放（<= 540px 高度）：時間按鈕維持單排展開 */
+    @media (min-width: 1024px), (max-height: 540px) {
+      .preset-btn-grid {
         grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
       }
     }
@@ -264,7 +267,7 @@
         justify-content: center !important;
       }
       .compact-preset-btn {
-        font-size: 13px !important;
+        font-size: 13.5px !important;
         font-weight: 800 !important;
       }
       .compact-tag-btn {
@@ -330,11 +333,11 @@
         padding-bottom: 0.42rem !important;
       }
       .compact-preset-btn {
-        font-size: 1.1rem !important;
-        font-weight: 800 !important;
-        line-height: 1.35 !important;
-        padding-top: 0.55rem !important;
-        padding-bottom: 0.55rem !important;
+        font-size: 1.3rem !important;
+        font-weight: 900 !important;
+        line-height: 1.3 !important;
+        padding-top: 0.7rem !important;
+        padding-bottom: 0.7rem !important;
       }
       .adjust-btn-grid button {
         font-size: 0.95rem !important;
@@ -373,11 +376,136 @@
         line-height: 1.45 !important;
       }
       .compact-preset-btn {
-        font-size: 1.2rem !important;
+        font-size: 1.45rem !important;
+        padding-top: 0.8rem !important;
+        padding-bottom: 0.8rem !important;
       }
       .compact-tag-btn {
         font-size: 0.92rem !important;
       }
+    }
+
+    /* 各尺寸裝置的基準字體變數（供本機字體縮放等比計算使用） */
+    :root {
+      --card-font-scale: 1;
+      --fs-bed-name: 12px;
+      --fs-bed-status: 10px;
+      --fs-bed-clear: 10px;
+      --fs-timer: 20px;
+      --fs-timer-label: 10px;
+      --fs-idle-btn: 12px;
+      --fs-tag-btn: 11px;
+      --fs-preset-btn: 14px;
+      --fs-adjust-btn: 12px;
+      --fs-pending-btn: 12px;
+      --fs-meta: 10px;
+      --fs-overtime-btn: 12px;
+      --fs-idle-hint: 9px;
+    }
+
+    @media (min-width: 640px) {
+      :root {
+        --fs-bed-name: 15px;
+        --fs-bed-status: 12px;
+        --fs-bed-clear: 12px;
+        --fs-timer: 26px;
+        --fs-timer-label: 12px;
+        --fs-idle-btn: 14px;
+        --fs-tag-btn: 12px;
+        --fs-preset-btn: 17px;
+        --fs-adjust-btn: 12px;
+        --fs-pending-btn: 14px;
+        --fs-meta: 11px;
+        --fs-overtime-btn: 14px;
+        --fs-idle-hint: 11px;
+      }
+    }
+
+    @media (max-height: 540px) {
+      :root {
+        --fs-bed-name: 13.5px;
+        --fs-bed-clear: 12.5px;
+        --fs-timer: 18.4px;
+        --fs-idle-btn: 14.5px;
+        --fs-tag-btn: 12.5px;
+        --fs-preset-btn: 13.5px;
+        --fs-pending-btn: 11px;
+      }
+    }
+
+    @media (min-width: 1024px) and (min-height: 600px) {
+      :root {
+        --fs-bed-name: 23px;
+        --fs-bed-status: 14.5px;
+        --fs-bed-clear: 15px;
+        --fs-timer: 50px;
+        --fs-timer-label: 17px;
+        --fs-idle-btn: 21.5px;
+        --fs-tag-btn: 14px;
+        --fs-preset-btn: 21px;
+        --fs-adjust-btn: 15px;
+        --fs-pending-btn: 17px;
+        --fs-meta: 14.5px;
+        --fs-overtime-btn: 17px;
+        --fs-idle-hint: 14.5px;
+      }
+    }
+
+    @media (min-width: 1280px) and (min-height: 740px) {
+      :root {
+        --fs-bed-name: 26px;
+        --fs-timer: 60px;
+        --fs-idle-btn: 24px;
+        --fs-tag-btn: 15px;
+        --fs-preset-btn: 23px;
+      }
+    }
+
+    /* 使用者自訂本機字體縮放（僅於非 100% 時啟用，維持原排版並放大所有看板文字） */
+    html.has-custom-scale #board-grid .bed-name-badge {
+      font-size: calc(var(--fs-bed-name) * var(--card-font-scale, 1)) !important;
+      line-height: 1.25 !important;
+    }
+    html.has-custom-scale #board-grid .bed-status-badge {
+      font-size: calc(var(--fs-bed-status) * var(--card-font-scale, 1)) !important;
+    }
+    html.has-custom-scale #board-grid .bed-clear-btn {
+      font-size: calc(var(--fs-bed-clear) * var(--card-font-scale, 1)) !important;
+    }
+    html.has-custom-scale #board-grid .compact-timer-text {
+      font-size: calc(var(--fs-timer) * var(--card-font-scale, 1)) !important;
+      line-height: 1.05 !important;
+    }
+    html.has-custom-scale #board-grid .bed-timer-label {
+      font-size: calc(var(--fs-timer-label) * var(--card-font-scale, 1)) !important;
+    }
+    html.has-custom-scale #board-grid .idle-treatment-btn {
+      font-size: calc(var(--fs-idle-btn) * var(--card-font-scale, 1)) !important;
+      line-height: 1.35 !important;
+    }
+    html.has-custom-scale #board-grid .compact-tag-btn {
+      font-size: calc(var(--fs-tag-btn) * var(--card-font-scale, 1)) !important;
+      line-height: 1.3 !important;
+    }
+    html.has-custom-scale #board-grid .compact-preset-btn {
+      font-size: calc(var(--fs-preset-btn) * var(--card-font-scale, 1)) !important;
+      line-height: 1.25 !important;
+    }
+    html.has-custom-scale #board-grid .adjust-btn-grid button {
+      font-size: calc(var(--fs-adjust-btn) * var(--card-font-scale, 1)) !important;
+    }
+    html.has-custom-scale #board-grid .waiting-pending-btn {
+      font-size: calc(var(--fs-pending-btn) * var(--card-font-scale, 1)) !important;
+      line-height: 1.25 !important;
+    }
+    html.has-custom-scale #board-grid .desktop-meta-text {
+      font-size: calc(var(--fs-meta) * var(--card-font-scale, 1)) !important;
+    }
+    html.has-custom-scale #board-grid .desktop-overtime-btn {
+      font-size: calc(var(--fs-overtime-btn) * var(--card-font-scale, 1)) !important;
+    }
+    html.has-custom-scale #board-grid .idle-hint-text {
+      font-size: calc(var(--fs-idle-hint) * var(--card-font-scale, 1)) !important;
     }
   </style>
 </head>
@@ -451,6 +579,29 @@
       <div class="px-4 py-3 bg-[#0e4a5e] text-white flex items-center justify-between shrink-0">
         <h2 class="text-sm sm:text-base font-extrabold">⚙️ 看板設定管理</h2>
         <button id="btn-close-beds-modal" type="button" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- 本機字體大小調整列（僅儲存於目前裝置，適合電子書／平板獨立放大） -->
+      <div class="px-3.5 py-2.5 bg-cyan-50/90 border-b border-cyan-200/80 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-col min-w-0">
+          <span class="text-xs sm:text-sm font-extrabold text-[#0e4a5e]">🔤 本機字體大小</span>
+          <span class="text-[10px] text-slate-500">僅套用這台裝置，不影響手機或電腦</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-font-dec" type="button"
+            class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-black text-xs sm:text-sm transition active:scale-95 flex items-center justify-center">
+            A-
+          </button>
+          <span id="font-scale-display" class="w-11 text-center text-xs sm:text-sm font-black text-[#0e4a5e] tabular-nums">100%</span>
+          <button id="btn-font-inc" type="button"
+            class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-black text-xs sm:text-sm transition active:scale-95 flex items-center justify-center">
+            A+
+          </button>
+          <button id="btn-font-reset" type="button"
+            class="px-2 h-8 rounded-lg bg-slate-200/80 hover:bg-slate-300 text-slate-700 text-[11px] font-bold transition active:scale-95">
+            重設
+          </button>
+        </div>
       </div>
 
       <!-- 四大設定分頁切換列 -->
@@ -722,6 +873,7 @@
     ];
 
     const APPLIANCE_DURATION_SEC = 40 * 60; // 40 分鐘（2400 秒）
+    const FONT_SCALE_STORAGE_KEY = 'clinic_board_font_scale';
 
     // ==================== 應用程式狀態 ====================
     const state = {
@@ -732,6 +884,7 @@
       applianceTimer: { status: 'idle', startAt: null, durationSec: APPLIANCE_DURATION_SEC },
       announcedApplianceKey: null,  // 已提醒過的洗衣機／消毒鍋倒數 key
       lastLaundryAlertDate: null,   // 已跳出過晚上 8:30 洗衣服提醒的日期（YYYY-MM-DD）
+      fontScale: 1,       // 本機字體縮放倍率（0.8 ~ 2.2，僅儲存於本機）
       voiceEnabled: true,
       announcedOvertime: new Set(), // 已語音播報過的超時 key
       clockOffsetMs: 0,   // 雲端伺服器時間 - 本機時間（消除電腦與手機時差）
@@ -932,6 +1085,41 @@
         dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
       }
       label.textContent = text;
+    }
+
+    // ==================== 本機字體縮放控制（獨立記憶於各裝置） ====================
+    function applyFontScale(scale, persist = true) {
+      const clamped = Math.min(2.2, Math.max(0.8, Math.round(Number(scale) * 10) / 10));
+      state.fontScale = clamped;
+      const root = document.documentElement;
+      root.style.setProperty('--card-font-scale', String(clamped));
+      if (Math.abs(clamped - 1) > 0.001) {
+        root.classList.add('has-custom-scale');
+      } else {
+        root.classList.remove('has-custom-scale');
+      }
+      const display = document.getElementById('font-scale-display');
+      if (display) display.textContent = `${Math.round(clamped * 100)}%`;
+
+      if (persist) {
+        try {
+          localStorage.setItem(FONT_SCALE_STORAGE_KEY, String(clamped));
+        } catch (_) {}
+      }
+    }
+
+    function loadSavedFontScale() {
+      try {
+        const saved = localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+        if (saved !== null) {
+          const parsed = Number(saved);
+          if (Number.isFinite(parsed) && parsed >= 0.8 && parsed <= 2.2) {
+            applyFontScale(parsed, false);
+            return;
+          }
+        }
+      } catch (_) {}
+      applyFontScale(1, false);
     }
 
     // ==================== Firestore 雲端同步與校時 ====================
@@ -1611,10 +1799,10 @@
         const isActive = bed.status === 'needling' && Number(bed.targetMinutes) === min;
         const btnStyle = isActive
           ? 'bg-[#125B73] text-white border-[#125B73] shadow-sm'
-          : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/35';
+          : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/40';
         return `
           <button data-action="preset" data-id="${bed.id}" data-min="${min}" type="button"
-            class="${btnStyle} compact-btn compact-preset-btn py-1.5 sm:py-1.5 lg:py-2 px-0.5 rounded-md sm:rounded-lg border text-xs sm:text-xs lg:text-sm font-bold transition active:scale-95 tabular-nums leading-snug whitespace-nowrap">
+            class="${btnStyle} compact-btn compact-preset-btn py-2 sm:py-2.5 lg:py-3 px-1 rounded-lg sm:rounded-xl border text-sm sm:text-base lg:text-lg font-extrabold transition active:scale-95 tabular-nums leading-snug whitespace-nowrap">
             ${min}m
           </button>
         `;
@@ -1652,8 +1840,8 @@
               ${idleTreatmentButtons}
             </div>
           </div>
-          <div class="idle-presets pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0">
-            <div class="preset-btn-grid grid gap-1.5 sm:gap-1.5" style="--cols: ${presets.length};">
+          <div class="idle-presets pt-1.5 sm:pt-2 border-t border-slate-100 shrink-0">
+            <div class="preset-btn-grid grid gap-1.5 sm:gap-2" style="--cols: ${presets.length};">
               ${presetButtons}
             </div>
           </div>
@@ -1683,9 +1871,9 @@
 
       card.innerHTML = `
         ${buildActiveTopHTML(bed, timing)}
-        <div class="compact-active-controls flex flex-col gap-1.5 sm:gap-1.5 lg:gap-2 pt-1.5 sm:pt-1.5 border-t border-slate-100 shrink-0">
+        <div class="compact-active-controls flex flex-col gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100 shrink-0">
           ${tagRowHTML}
-          <div class="preset-btn-grid grid gap-1.5 sm:gap-1.5" style="--cols: ${presets.length};">
+          <div class="preset-btn-grid grid gap-1.5 sm:gap-2" style="--cols: ${presets.length};">
             ${presetButtons}
           </div>
         </div>
@@ -2004,6 +2192,18 @@
       document.getElementById('btn-close-beds-modal')?.addEventListener('click', closeBedsModal);
       document.getElementById('btn-done-beds-modal')?.addEventListener('click', closeBedsModal);
 
+      // 本機字體大小調整按鈕
+      document.getElementById('btn-font-dec')?.addEventListener('click', () => {
+        applyFontScale(state.fontScale - 0.1, true);
+      });
+      document.getElementById('btn-font-inc')?.addEventListener('click', () => {
+        applyFontScale(state.fontScale + 0.1, true);
+      });
+      document.getElementById('btn-font-reset')?.addEventListener('click', () => {
+        applyFontScale(1, true);
+        showToast('已恢復本機預設字體大小（100%）', 'info');
+      });
+
       // 新增床位
       document.getElementById('btn-add-bed')?.addEventListener('click', async () => {
         const input = document.getElementById('input-new-bed-name');
@@ -2259,6 +2459,7 @@
 
     // ==================== 啟動應用程式 ====================
     window.addEventListener('DOMContentLoaded', () => {
+      loadSavedFontScale();
       updateVoiceButtonUI();
       updateApplianceButtonUI();
       bindEvents();
