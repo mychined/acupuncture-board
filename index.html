@@ -1134,22 +1134,22 @@
         <button id="btn-cancel-clear-all" type="button"
           class="py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition">
           取消
-        </button>
-        <button id="btn-confirm-clear-all" type="button"
-          class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
-          確認全部清床
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== 晚上 8:30 洗衣服自動提醒彈窗 ==================== -->
+  <!-- ==================== 晚上 8:30 洗衣服與平板停止充電自動提醒彈窗 ==================== -->
   <div id="modal-laundry-reminder" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border-2 border-amber-400">
       <div class="p-5 text-center space-y-2.5">
-        <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-3xl">🧺</div>
-        <h3 class="text-lg font-black text-slate-800">晚上 8:30 提醒</h3>
-        <p class="text-sm text-slate-600 font-semibold">現在已經晚上 8:30 了，記得洗衣服喔！</p>
+        <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center text-3xl">🔔</div>
+        <h3 class="text-lg font-black text-slate-800">晚上 8:30 例行提醒</h3>
+        <div class="space-y-2" style="text-align: left;">
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-sm font-bold text-slate-800 flex-gap-row">
+            <span class="text-lg shrink-0">🧺</span>
+            <span>記得洗衣服喔！</span>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-sm font-bold text-rose-800 flex-gap-row">
+            <span class="text-lg shrink-0">🔌</span>
+            <span>平板要記得停止充電（拔除充電線）！</span>
+          </div>
+        </div>
       </div>
       <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-2 gap-2">
         <button id="btn-close-laundry-reminder" type="button"
@@ -1699,7 +1699,7 @@
       if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      speakText('晚上八點半了，提醒您記得洗衣服');
+      speakText('晚上八點半了，提醒您記得洗衣服，平板也要記得停止充電');
     }
 
     function openApplianceDoneModal() {
