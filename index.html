@@ -4,25 +4,437 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>沐寬中醫針灸床動態看板</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <style>
-    * {
+    /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f1f5f9;
-      color: #0f172a;
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
     }
 
-    /* 四階段卡片狀態視覺樣式 */
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      color: inherit;
+      margin: 0;
+    }
+
+    button {
+      background: transparent;
+      border: 0 solid transparent;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input, select {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* ==================== 通用排版與工具類別 ==================== */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-row { flex-direction: row; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+
+    .fixed { position: fixed; }
+    .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+    .bottom-3 { bottom: 0.75rem; }
+    .right-3 { right: 0.75rem; }
+    .z-30 { z-index: 30; }
+    .z-50 { z-index: 50; }
+    .pointer-events-none { pointer-events: none; }
+
+    .w-full { width: 100%; }
+    .w-2 { width: 0.5rem; }
+    .w-5 { width: 1.25rem; }
+    .w-6 { width: 1.5rem; }
+    .w-7 { width: 1.75rem; }
+    .w-8 { width: 2rem; }
+    .w-11 { width: 2.75rem; }
+    .w-12 { width: 3rem; }
+    .w-14 { width: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .w-20 { width: 5rem; }
+    .w-24 { width: 6rem; }
+
+    .h-full { height: 100%; }
+    .h-1\.5 { height: 0.375rem; }
+    .h-2 { height: 0.5rem; }
+    .h-5 { height: 1.25rem; }
+    .h-7 { height: 1.75rem; }
+    .h-8 { height: 2rem; }
+    .h-12 { height: 3rem; }
+    .h-14 { height: 3.5rem; }
+
+    .min-h-0 { min-height: 0; }
+    .min-w-0 { min-width: 0; }
+    .min-h-\[28px\] { min-height: 28px; }
+    .max-w-sm { max-width: 24rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-\[85px\] { max-width: 85px; }
+    .max-w-\[1680px\] { max-width: 1680px; }
+    .max-h-\[88dvh\] { max-height: 88vh; max-height: 88dvh; }
+
+    .overflow-hidden { overflow: hidden; }
+    .overflow-y-auto { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-rows-2 { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+
+    .gap-0\.5 { gap: 0.125rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-4 { gap: 1rem; }
+
+    .space-y-0\.5 > * + * { margin-top: 0.125rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+
+    .p-1\.5 { padding: 0.375rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .pt-1\.5 { padding-top: 0.375rem; }
+
+    /* 舊版 Safari 13~14.0 沒有 flex gap 時的間距補強 */
+    .flex-gap-row > * + * { margin-left: 0.375rem; }
+    @supports (gap: 1px) {
+      .flex-gap-row > * + * { margin-left: 0; }
+    }
+
+    /* 字體大小與粗細 */
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .leading-snug { line-height: 1.375; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .text-center { text-align: center; }
+
+    /* 顏色系統 */
+    .text-white { color: #ffffff; }
+    .text-white\/30 { color: rgba(255, 255, 255, 0.3); }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-\[\#0e4a5e\] { color: #0e4a5e; }
+    .text-\[\#125B73\] { color: #125B73; }
+    .text-\[\#0d4456\] { color: #0d4456; }
+    .text-cyan-100\/90 { color: rgba(207, 250, 254, 0.9); }
+    .text-cyan-200 { color: #a5f3fc; }
+    .text-sky-600 { color: #0284c7; }
+    .text-sky-700 { color: #0369a1; }
+    .text-sky-800 { color: #075985; }
+    .text-teal-800 { color: #115e59; }
+    .text-emerald-800 { color: #065f46; }
+    .text-amber-600 { color: #d97706; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-800 { color: #92400e; }
+    .text-orange-800 { color: #9a3412; }
+    .text-pink-800 { color: #9d174d; }
+    .text-rose-100 { color: #ffe4e6; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-rose-800 { color: #9f1239; }
+    .text-red-600 { color: #dc2626; }
+    .text-red-700 { color: #b91c1c; }
+    .text-red-700\/90 { color: rgba(185, 28, 28, 0.9); }
+    .text-violet-700 { color: #6d28d9; }
+    .text-violet-800 { color: #5b21b6; }
+
+    .bg-white { background-color: #ffffff; }
+    .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
+    .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15); }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-200\/80 { background-color: rgba(226, 232, 240, 0.8); }
+    .bg-slate-600\/80 { background-color: rgba(71, 85, 105, 0.8); }
+    .bg-slate-800 { background-color: #1e293b; }
+    .bg-slate-900\/50 { background-color: rgba(15, 23, 42, 0.5); }
+    .bg-slate-900\/55 { background-color: rgba(15, 23, 42, 0.55); }
+    .bg-\[\#0e4a5e\] { background-color: #0e4a5e; }
+    .bg-\[\#125B73\] { background-color: #125B73; }
+    .bg-cyan-50 { background-color: #ecfeff; }
+    .bg-cyan-50\/90 { background-color: rgba(236, 254, 255, 0.9); }
+    .bg-cyan-100 { background-color: #cffafe; }
+    .bg-cyan-500\/95 { background-color: rgba(6, 182, 212, 0.95); }
+    .bg-sky-100 { background-color: #e0f2fe; }
+    .bg-sky-600 { background-color: #0284c7; }
+    .bg-sky-600\/90 { background-color: rgba(2, 132, 199, 0.9); }
+    .bg-teal-100 { background-color: #ccfbf1; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-400 { background-color: #34d399; }
+    .bg-emerald-600\/90 { background-color: rgba(5, 150, 105, 0.9); }
+    .bg-emerald-700 { background-color: #047857; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-50\/90 { background-color: rgba(255, 251, 235, 0.9); }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-amber-600 { background-color: #d97706; }
+    .bg-orange-100 { background-color: #ffedd5; }
+    .bg-pink-100 { background-color: #fce7f3; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-100 { background-color: #ffe4e6; }
+    .bg-rose-400 { background-color: #fb7185; }
+    .bg-rose-500\/30 { background-color: rgba(244, 63, 94, 0.3); }
+    .bg-rose-600 { background-color: #e11d48; }
+    .bg-red-100 { background-color: #fee2e2; }
+    .bg-red-100\/90 { background-color: rgba(254, 226, 226, 0.9); }
+    .bg-red-600 { background-color: #dc2626; }
+    .bg-violet-50\/90 { background-color: rgba(245, 243, 255, 0.9); }
+    .bg-violet-100 { background-color: #ede9fe; }
+    .bg-violet-600 { background-color: #7c3aed; }
+
+    /* 邊框、圓角與陰影 */
+    .border { border-width: 1px; border-style: solid; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+
+    .border-white\/15 { border-color: rgba(255, 255, 255, 0.15); }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .border-slate-400\/30 { border-color: rgba(148, 163, 184, 0.3); }
+    .border-\[\#125B73\] { border-color: #125B73; }
+    .border-\[\#125B73\]\/40 { border-color: rgba(18, 91, 115, 0.4); }
+    .border-cyan-200 { border-color: #a5f3fc; }
+    .border-cyan-200\/60 { border-color: rgba(165, 243, 252, 0.6); }
+    .border-cyan-200\/80 { border-color: rgba(165, 243, 252, 0.8); }
+    .border-cyan-300 { border-color: #67e8f9; }
+    .border-sky-300\/40 { border-color: rgba(125, 211, 252, 0.4); }
+    .border-sky-400 { border-color: #38bdf8; }
+    .border-teal-400 { border-color: #2dd4bf; }
+    .border-emerald-400 { border-color: #34d399; }
+    .border-emerald-400\/40 { border-color: rgba(52, 211, 153, 0.4); }
+    .border-amber-200\/90 { border-color: rgba(253, 230, 138, 0.9); }
+    .border-amber-300 { border-color: #fcd34d; }
+    .border-amber-400 { border-color: #fbbf24; }
+    .border-orange-400 { border-color: #fb923c; }
+    .border-pink-400 { border-color: #f472b6; }
+    .border-rose-200 { border-color: #fecdd3; }
+    .border-rose-300 { border-color: #fda4af; }
+    .border-rose-300\/30 { border-color: rgba(253, 164, 175, 0.3); }
+    .border-rose-400 { border-color: #fb7185; }
+    .border-red-300 { border-color: #fca5a5; }
+    .border-red-500 { border-color: #ef4444; }
+    .border-red-600 { border-color: #dc2626; }
+    .border-violet-200\/90 { border-color: rgba(221, 214, 254, 0.9); }
+    .border-violet-300 { border-color: #c4b5fd; }
+    .border-violet-400 { border-color: #a78bfa; }
+    .border-violet-500 { border-color: #8b5cf6; }
+    .border-violet-600 { border-color: #7c3aed; }
+
+    .rounded-md { border-radius: 0.375rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+
+    .shadow-xs { box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); }
+    .shadow-sm { box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px -1px rgba(0, 0, 0, 0.06); }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.08); }
+    .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.12), 0 4px 6px -4px rgba(0, 0, 0, 0.08); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.28); }
+    .backdrop-blur-xs { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+
+    /* 互動與動畫 */
+    .transition { transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease; }
+    .transition-all { transition: all 0.2s ease; }
+    .duration-300 { transition-duration: 300ms; }
+    .duration-500 { transition-duration: 500ms; }
+    .opacity-0 { opacity: 0; }
+    .translate-y-2 { transform: translateY(0.5rem); }
+
+    .active\:scale-95:active { transform: scale(0.95); }
+    .hover\:bg-white\/20:hover { background-color: rgba(255, 255, 255, 0.2); }
+    .hover\:bg-white\/25:hover { background-color: rgba(255, 255, 255, 0.25); }
+    .hover\:bg-slate-100:hover { background-color: #f1f5f9; }
+    .hover\:bg-slate-300:hover { background-color: #cbd5e1; }
+    .hover\:bg-slate-500:hover { background-color: #64748b; }
+    .hover\:bg-\[\#0e4a5e\]:hover { background-color: #0e4a5e; }
+    .hover\:bg-cyan-50:hover { background-color: #ecfeff; }
+    .hover\:bg-cyan-100:hover { background-color: #cffafe; }
+    .hover\:bg-cyan-200:hover { background-color: #a5f3fc; }
+    .hover\:bg-cyan-400:hover { background-color: #22d3ee; }
+    .hover\:bg-sky-500:hover { background-color: #0ea5e9; }
+    .hover\:bg-sky-700:hover { background-color: #0369a1; }
+    .hover\:bg-emerald-500:hover { background-color: #10b981; }
+    .hover\:bg-amber-50:hover { background-color: #fffbeb; }
+    .hover\:bg-amber-100:hover { background-color: #fef3c7; }
+    .hover\:bg-amber-200:hover { background-color: #fde68a; }
+    .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
+    .hover\:bg-rose-200:hover { background-color: #fecdd3; }
+    .hover\:bg-rose-500\/50:hover { background-color: rgba(244, 63, 94, 0.5); }
+    .hover\:bg-rose-700:hover { background-color: #be123c; }
+    .hover\:bg-red-100:hover { background-color: #fee2e2; }
+    .hover\:bg-red-500:hover { background-color: #ef4444; }
+    .hover\:bg-red-700:hover { background-color: #b91c1c; }
+    .hover\:bg-violet-700:hover { background-color: #6d28d9; }
+    .hover\:text-slate-700:hover { color: #334155; }
+    .hover\:text-amber-800:hover { color: #92400e; }
+    .hover\:text-red-700:hover { color: #b91c1c; }
+    .hover\:border-amber-400:hover { border-color: #fbbf24; }
+    .hover\:border-red-300:hover { border-color: #fca5a5; }
+    .focus\:outline-none:focus { outline: none; }
+    .focus\:ring-2:focus { box-shadow: 0 0 0 2px rgba(18, 91, 115, 0.35); border-color: #125B73; }
+
+    @keyframes pulseAnim {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .animate-pulse { animation: pulseAnim 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    @keyframes bounceAnim {
+      0%, 100% { transform: translateY(-10%); }
+      50% { transform: translateY(0); }
+    }
+    .animate-bounce { animation: bounceAnim 1s infinite; }
+
+    /* ==================== 響應式斷點類別（sm >= 640px, lg >= 1024px, 2xl >= 1536px） ==================== */
+    @media (min-width: 640px) {
+      .sm\:hidden { display: none !important; }
+      .sm\:inline { display: inline !important; }
+      .sm\:inline-block { display: inline-block !important; }
+      .sm\:flex { display: flex !important; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:gap-1 { gap: 0.25rem; }
+      .sm\:gap-1\.5 { gap: 0.375rem; }
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:gap-2\.5 { gap: 0.625rem; }
+      .sm\:p-2\.5 { padding: 0.625rem; }
+      .sm\:px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+      .sm\:px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+      .sm\:px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+      .sm\:px-4 { padding-left: 1rem; padding-right: 1rem; }
+      .sm\:py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+      .sm\:py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+      .sm\:py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      .sm\:py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+      .sm\:pt-2 { padding-top: 0.5rem; }
+      .sm\:mx-0 { margin-left: 0; margin-right: 0; }
+      .sm\:max-w-none { max-width: none; }
+      .sm\:min-h-\[34px\] { min-height: 34px; }
+      .sm\:rounded-lg { border-radius: 0.5rem; }
+      .sm\:rounded-xl { border-radius: 0.75rem; }
+      .sm\:text-\[11px\] { font-size: 11px; }
+      .sm\:text-xs { font-size: 0.75rem; line-height: 1rem; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    }
+
+    @media (min-width: 1024px) {
+      .lg\:inline { display: inline !important; }
+      .lg\:p-3\.5 { padding: 0.875rem; }
+      .lg\:p-4 { padding: 1rem; }
+      .lg\:py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+      .lg\:gap-2 { gap: 0.5rem; }
+      .lg\:gap-2\.5 { gap: 0.625rem; }
+      .lg\:gap-4 { gap: 1rem; }
+      .lg\:h-2 { height: 0.5rem; }
+      .lg\:rounded-2xl { border-radius: 1rem; }
+      .lg\:text-xs { font-size: 0.75rem; line-height: 1rem; }
+      .lg\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .lg\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .lg\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .lg\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    }
+
+    @media (min-width: 1536px) {
+      .\32 xl\:inline { display: inline !important; }
+    }
+
+    /* ==================== 四階段卡片狀態視覺樣式 ==================== */
     .card-waiting {
       background: linear-gradient(180deg, #fffbeb 0%, #ffffff 60%);
     }
@@ -60,7 +472,7 @@
       border-radius: 9999px;
     }
 
-    /* 手機直向與 8.5 吋電子書／平板直向（寬度 < 1024px）：時間按鈕採 2 欄大按鈕，點擊面積加倍、不擠字 */
+    /* 手機直向與 8.5 吋電子書／iPad mini 直向（寬度 < 1024px）：時間按鈕採 2 欄大按鈕，點擊面積加倍、不擠字 */
     .preset-btn-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -509,21 +921,21 @@
     }
   </style>
 </head>
-<body class="h-[100dvh] overflow-hidden flex flex-col select-none">
+<body>
 
   <!-- ==================== 頂部精簡控制列 ==================== -->
   <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30">
     <div class="compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
       <!-- 左側：標題、同步燈號與校準時鐘 -->
-      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden flex-gap-row">
         <div class="hidden sm:flex w-8 h-8 rounded-lg bg-white/15 items-center justify-center shrink-0">
-          <svg class="w-5 h-5 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg width="20" height="20" class="w-5 h-5 text-cyan-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
           </svg>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
           <h1 class="desktop-title text-[11px] sm:text-base lg:text-lg font-extrabold tracking-wide truncate">沐寬中醫針灸床動態看板</h1>
-          <div class="desktop-status flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap">
+          <div class="desktop-status flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap flex-gap-row">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="sync-text" class="truncate max-w-[85px] sm:max-w-none">連線中...</span>
             <span class="text-white/30">|</span>
@@ -533,24 +945,24 @@
       </div>
 
       <!-- 右側：功能操作按鈕（含洗衣機／消毒鍋 40 分鐘倒數） -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-gap-row">
         <button id="btn-appliance-timer" type="button"
           class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 border border-sky-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
-          <span id="appliance-icon">🫧</span>
+          <span id="appliance-icon">⏱️</span>
           <span id="appliance-label" class="hidden sm:inline">洗衣/消毒</span>
           <span id="appliance-short-label" class="sm:hidden">洗衣</span>
         </button>
         <button id="btn-voice-toggle" type="button"
-          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1">
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1">
           <span id="voice-icon">🔊</span>
           <span id="voice-label" class="hidden sm:inline">語音開啟</span>
         </button>
         <button id="btn-test-sound" type="button"
-          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold transition active:scale-95">
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] sm:text-xs font-bold transition active:scale-95">
           測試
         </button>
         <button id="btn-manage-beds" type="button"
-          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-bold transition active:scale-95">
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] sm:text-xs font-bold transition active:scale-95">
           ⚙️ 床位
         </button>
         <button id="btn-clear-all" type="button"
@@ -578,16 +990,16 @@
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[88dvh] flex flex-col overflow-hidden border border-slate-200">
       <div class="px-4 py-3 bg-[#0e4a5e] text-white flex items-center justify-between shrink-0">
         <h2 class="text-sm sm:text-base font-extrabold">⚙️ 看板設定管理</h2>
-        <button id="btn-close-beds-modal" type="button" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
+        <button id="btn-close-beds-modal" type="button" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center font-bold">✕</button>
       </div>
 
-      <!-- 本機字體大小調整列（僅儲存於目前裝置，適合電子書／平板獨立放大） -->
+      <!-- 本機字體大小調整列（僅儲存於目前裝置，適合電子書／iPad 獨立放大） -->
       <div class="px-3.5 py-2.5 bg-cyan-50/90 border-b border-cyan-200/80 flex items-center justify-between gap-2 shrink-0">
         <div class="flex flex-col min-w-0">
           <span class="text-xs sm:text-sm font-extrabold text-[#0e4a5e]">🔤 本機字體大小</span>
           <span class="text-[10px] text-slate-500">僅套用這台裝置，不影響手機或電腦</span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0 flex-gap-row">
           <button id="btn-font-dec" type="button"
             class="w-8 h-8 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-black text-xs sm:text-sm transition active:scale-95 flex items-center justify-center">
             A-
@@ -610,7 +1022,7 @@
           🛏️ 床位
         </button>
         <button id="tab-btn-tags" type="button" class="py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition">
-          🪡 治療
+          📌 治療
         </button>
         <button id="tab-btn-times" type="button" class="py-1.5 rounded-xl text-slate-500 hover:text-slate-700 text-xs sm:text-sm font-bold transition">
           ⏱️ 時間
@@ -622,9 +1034,9 @@
 
       <!-- 分頁 1：床位管理 -->
       <div id="tab-panel-beds" class="p-4 overflow-y-auto space-y-3 flex-1">
-        <div class="flex gap-2">
+        <div class="flex gap-2 flex-gap-row">
           <input id="input-new-bed-name" type="text" placeholder="輸入新床位名稱（例如：床6）"
-            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <button id="btn-add-bed" type="button"
             class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
@@ -635,9 +1047,9 @@
 
       <!-- 分頁 2：治療項目管理 -->
       <div id="tab-panel-tags" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
-        <div class="flex gap-2">
+        <div class="flex gap-2 flex-gap-row">
           <input id="input-new-tag-name" type="text" placeholder="輸入新治療項目（例如：電針）"
-            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <button id="btn-add-tag" type="button"
             class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
@@ -649,9 +1061,9 @@
 
       <!-- 分頁 3：預設留針時間管理 -->
       <div id="tab-panel-times" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
-        <div class="flex gap-2">
+        <div class="flex gap-2 flex-gap-row">
           <input id="input-new-preset-min" type="number" step="0.5" min="0.5" placeholder="輸入分鐘（如：15 或 4.5）"
-            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+            class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <button id="btn-add-preset" type="button"
             class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
             ＋ 新增
@@ -663,16 +1075,16 @@
 
       <!-- 分頁 4：倒數加減微調時間管理 -->
       <div id="tab-panel-adjust" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
-        <div class="flex gap-1.5">
+        <div class="flex gap-1.5 flex-gap-row">
           <select id="select-adjust-sign"
-            class="px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]">
+            class="px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2">
             <option value="-">－ 減少</option>
             <option value="+">＋ 增加</option>
           </select>
           <input id="input-new-adjust-val" type="number" step="1" min="1" placeholder="數值"
-            class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+            class="flex-1 min-w-0 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <select id="select-adjust-unit"
-            class="px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]">
+            class="px-2.5 py-2 text-sm font-bold rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2">
             <option value="sec">秒</option>
             <option value="min">分</option>
           </select>
@@ -746,7 +1158,7 @@
         </button>
         <button id="btn-laundry-start-timer" type="button"
           class="py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">
-          🫧 倒數 40 分
+          ⏱️ 倒數 40 分
         </button>
       </div>
     </div>
@@ -756,7 +1168,7 @@
   <div id="modal-appliance-done" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border-2 border-red-500">
       <div class="p-5 text-center space-y-2.5">
-        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center text-3xl animate-bounce">🫧</div>
+        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center text-3xl animate-bounce">🔔</div>
         <h3 class="text-lg font-black text-red-600">洗衣機／消毒鍋時間到了！</h3>
         <p class="text-sm text-slate-600 font-semibold">40 分鐘倒數已完成，請記得前往處理。</p>
       </div>
@@ -773,7 +1185,7 @@
   <div id="modal-appliance-control" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
       <div class="p-5 text-center space-y-2">
-        <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-600 mx-auto flex items-center justify-center text-2xl">🫧</div>
+        <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-600 mx-auto flex items-center justify-center text-2xl">⏱️</div>
         <h3 class="text-base font-extrabold text-slate-800">洗衣機／消毒鍋倒數中</h3>
         <p class="text-2xl font-black text-sky-700 font-mono tabular-nums" id="appliance-modal-remain">40:00</p>
         <p class="text-xs text-slate-500">可選擇重新計算 40 分鐘，或取消本次倒數。</p>
@@ -824,7 +1236,6 @@
     };
 
     // ==================== 固定臨床參數設定 ====================
-    // 第一橫排：床2、床3、床5；第二橫排：坐1、坐2、床1
     const DEFAULT_BEDS = [
       { id: 'bed-2',  name: '床2', order: 0 },
       { id: 'bed-3',  name: '床3', order: 1 },
@@ -834,7 +1245,6 @@
       { id: 'bed-1',  name: '床1', order: 5 }
     ];
 
-    // 強制順序對照表（確保雲端舊資料也不會打亂 3×2 排列）
     const FIXED_ORDER_MAP = {
       'bed-2': 0,
       'bed-3': 1,
@@ -844,15 +1254,11 @@
       'bed-1': 5
     };
 
-    // 預設快速留針時間（分鐘，可於設定中自訂編輯並同步）
     const DEFAULT_PRESET_MINUTES = [4.5, 9.5, 14.5, 25];
-
-    // 預設倒數加減微調時間（秒，負數為減、正數為加，可於設定中自訂編輯並同步）
     const DEFAULT_ADJUST_SECONDS = [-60, -30, 30, 60];
 
-    // 預設 6 個快速治療方式（空床點選即開始計算等候時間，可於設定中自訂編輯並同步）
     const DEFAULT_CLINICAL_TAGS = [
-      { key: '針灸', icon: '🪡', activeClass: 'bg-teal-100 text-teal-800 border-teal-400 shadow-xs' },
+      { key: '針灸', icon: '📌', activeClass: 'bg-teal-100 text-teal-800 border-teal-400 shadow-xs' },
       { key: '敷貼', icon: '🩹', activeClass: 'bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs' },
       { key: '美顏', icon: '✨', activeClass: 'bg-pink-100 text-pink-800 border-pink-400 shadow-xs' },
       { key: '拔罐', icon: '🔴', activeClass: 'bg-rose-100 text-rose-800 border-rose-400 shadow-xs' },
@@ -860,7 +1266,6 @@
       { key: '其他', icon: '📝', activeClass: 'bg-violet-100 text-violet-800 border-violet-400 shadow-xs' }
     ];
 
-    // 新增治療項目時自動輪替的色票
     const TAG_COLOR_PALETTE = [
       'bg-teal-100 text-teal-800 border-teal-400 shadow-xs',
       'bg-emerald-100 text-emerald-800 border-emerald-400 shadow-xs',
@@ -872,24 +1277,24 @@
       'bg-amber-100 text-amber-800 border-amber-400 shadow-xs'
     ];
 
-    const APPLIANCE_DURATION_SEC = 40 * 60; // 40 分鐘（2400 秒）
+    const APPLIANCE_DURATION_SEC = 40 * 60;
     const FONT_SCALE_STORAGE_KEY = 'clinic_board_font_scale';
 
     // ==================== 應用程式狀態 ====================
     const state = {
-      beds: {},           // { [bedId]: BedObject }
+      beds: {},
       clinicalTags: DEFAULT_CLINICAL_TAGS.map((t) => ({ ...t })),
       presetMinutes: [...DEFAULT_PRESET_MINUTES],
       adjustSeconds: [...DEFAULT_ADJUST_SECONDS],
       applianceTimer: { status: 'idle', startAt: null, durationSec: APPLIANCE_DURATION_SEC },
-      announcedApplianceKey: null,  // 已提醒過的洗衣機／消毒鍋倒數 key
-      lastLaundryAlertDate: null,   // 已跳出過晚上 8:30 洗衣服提醒的日期（YYYY-MM-DD）
-      fontScale: 1,       // 本機字體縮放倍率（0.8 ~ 2.2，僅儲存於本機）
+      announcedApplianceKey: null,
+      lastLaundryAlertDate: null,
+      fontScale: 1,
       voiceEnabled: true,
-      announcedOvertime: new Set(), // 已語音播報過的超時 key
-      clockOffsetMs: 0,   // 雲端伺服器時間 - 本機時間（消除電腦與手機時差）
+      announcedOvertime: new Set(),
+      clockOffsetMs: 0,
       isCloudSynced: false,
-      hasAutoSeeded: false, // 防止重複初始化覆蓋既有床位資料
+      hasAutoSeeded: false,
       user: null,
       db: null,
       appId: 'clinic-acupuncture-board'
@@ -934,11 +1339,11 @@
         id,
         name,
         order,
-        status: 'idle',          // 'idle' | 'waiting' | 'needling'
-        waitingStartAt: null,    // 毫秒時間戳
-        needlingStartAt: null,   // 毫秒時間戳
-        needledPending: false,   // 等候中是否已標記「已針待處理」
-        targetMinutes: 14.5,     // 預計留針分鐘（支援小數如 4.5, 9.5, 14.5）
+        status: 'idle',
+        waitingStartAt: null,
+        needlingStartAt: null,
+        needledPending: false,
+        targetMinutes: 14.5,
         tags: [],
         note: '',
         updatedAt: getSyncedNow()
@@ -1021,7 +1426,7 @@
         if (audioCtx.state === 'suspended') audioCtx.resume();
 
         const now = audioCtx.currentTime;
-        const notes = [880, 1174.66]; // A5 -> D6 清脆提示音
+        const notes = [880, 1174.66];
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -1063,7 +1468,7 @@
       const label = document.getElementById('voice-label');
       if (!btn || !icon || !label) return;
       if (state.voiceEnabled) {
-        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1';
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-400/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1';
         icon.textContent = '🔊';
         label.textContent = '語音開啟';
       } else {
@@ -1243,7 +1648,7 @@
       const remain = getApplianceRemainingSec();
       if (remain === null) {
         btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 border border-sky-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap';
-        icon.textContent = '🫧';
+        icon.textContent = '⏱️';
         label.textContent = '洗衣/消毒';
         shortLabel.textContent = '洗衣';
         return;
@@ -1258,7 +1663,7 @@
       } else {
         const formatted = formatMMSS(remain);
         btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-cyan-500/95 hover:bg-cyan-400 border border-cyan-200/60 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap font-mono tabular-nums';
-        icon.textContent = '🫧';
+        icon.textContent = '⏱️';
         label.textContent = formatted;
         shortLabel.textContent = formatted;
         if (modalRemain) modalRemain.textContent = formatted;
@@ -1305,7 +1710,6 @@
       speakText('洗衣機、消毒鍋 40 分鐘時間到了，請記得處理');
     }
 
-    // 雲端伺服器自動校時：利用 Firestore serverTimestamp 修正電腦與手機系統時差
     async function syncServerClock() {
       if (!state.db || !state.user) return;
       try {
@@ -1362,10 +1766,8 @@
         await syncServerClock();
         setSyncStatus('online', '多人即時同步中');
 
-        // 每 5 分鐘重新校時一次
         setInterval(syncServerClock, 5 * 60 * 1000);
 
-        // 防呆保護：若 3 秒內尚未收到雲端床位資料，先顯示預設 6 床避免空白畫面
         setTimeout(() => {
           if (Object.keys(state.beds).length === 0) {
             initLocalDefaultBeds();
@@ -1618,7 +2020,6 @@
     function buildActiveTopHTML(bed, timing) {
       const isOvertime = timing.isOvertime;
 
-      // 2. 等候中（預設「未針」，按下切換為「✓ 已針待處理」）
       if (bed.status === 'waiting') {
         const isPending = Boolean(bed.needledPending);
         const nameBadgeCls = isPending ? 'bg-violet-600 text-white' : 'bg-amber-500 text-white';
@@ -1637,7 +2038,7 @@
         return `
           <div class="compact-active-top bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
             <div class="bed-head-row flex items-center justify-between gap-1 shrink-0">
-              <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+              <div class="bed-name-group flex items-center gap-1.5 min-w-0 flex-gap-row">
                 <span class="bed-name-badge ${nameBadgeCls} px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                   ${escapeHtml(bed.name)}
                 </span>
@@ -1666,13 +2067,12 @@
         `;
       }
 
-      // 3. 留針時間到（超時警示）
       if (bed.status === 'needling' && isOvertime) {
         return `
           <div class="compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1">
             <div class="bed-top-wrap flex flex-col gap-1 shrink-0">
               <div class="bed-head-row flex items-center justify-between gap-1">
-                <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+                <div class="bed-name-group flex items-center gap-1.5 min-w-0 flex-gap-row">
                   <span class="bed-name-badge bg-red-600 text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                     ${escapeHtml(bed.name)}
                   </span>
@@ -1706,7 +2106,6 @@
         `;
       }
 
-      // 4. 留針倒數中（直式與桌機顯示自訂加減列；手機橫放將 -30s / +30s 整合進倒數框兩側）
       const adjusts = state.adjustSeconds.length > 0 ? state.adjustSeconds : DEFAULT_ADJUST_SECONDS;
       const adjustButtonsHTML = adjusts.map((sec) => {
         const isMinus = sec < 0;
@@ -1725,7 +2124,7 @@
         <div class="compact-active-top flex-1 min-h-0 flex flex-col justify-between gap-1.5">
           <div class="bed-top-wrap flex flex-col gap-1 shrink-0">
             <div class="bed-head-row flex items-center justify-between gap-1">
-              <div class="bed-name-group flex items-center gap-1.5 min-w-0">
+              <div class="bed-name-group flex items-center gap-1.5 min-w-0 flex-gap-row">
                 <span class="bed-name-badge bg-[#125B73] text-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                   ${escapeHtml(bed.name)}
                 </span>
@@ -1810,7 +2209,6 @@
 
       const tags = state.clinicalTags.length > 0 ? state.clinicalTags : DEFAULT_CLINICAL_TAGS;
 
-      // 空床專屬結構：直式 2×3 治療按鈕；橫式將時間上拉至床號旁、治療按鈕 3×2 放大；桌電大字不裁切
       if (bed.status === 'idle') {
         card.className = `${cardClass} compact-card compact-card-idle rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
         const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
@@ -1823,7 +2221,7 @@
 
         card.innerHTML = `
           <div class="idle-head flex items-center justify-between gap-1 shrink-0">
-            <div class="flex items-center gap-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0 flex-gap-row">
               <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                 ${escapeHtml(bed.name)}
               </span>
@@ -1849,7 +2247,6 @@
         return card;
       }
 
-      // 非空床（等候中／留針中／時間到）
       card.className = `${cardClass} compact-card rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
       const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
       const tagRowHTML = `
@@ -1899,7 +2296,6 @@
       const clockEl = document.getElementById('live-clock');
       if (clockEl) clockEl.textContent = formatClockHHMMSS(now);
 
-      // 每日晚上 8:30（20:30）自動跳出洗衣服提醒視窗（每天僅自動觸發一次）
       const nowDate = new Date(now);
       const todayKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
       if (nowDate.getHours() === 20 && nowDate.getMinutes() === 30 && state.lastLaundryAlertDate !== todayKey) {
@@ -1907,7 +2303,6 @@
         openLaundryReminderModal();
       }
 
-      // 更新洗衣機／消毒鍋 40 分鐘倒數與到期提醒
       if (state.applianceTimer && state.applianceTimer.status === 'running' && state.applianceTimer.startAt) {
         updateApplianceButtonUI();
         const remain = getApplianceRemainingSec();
@@ -1965,9 +2360,9 @@
       if (!list) return;
       const beds = getSortedBeds();
       list.innerHTML = beds.map((bed) => `
-        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 flex-gap-row">
           <input type="text" data-rename-bed="${bed.id}" value="${escapeHtml(bed.name)}"
-            class="flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+            class="flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <button type="button" data-save-bed-name="${bed.id}"
             class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
             儲存
@@ -1985,10 +2380,10 @@
       if (!list) return;
       const tags = state.clinicalTags;
       list.innerHTML = tags.map((tag, idx) => `
-        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 flex-gap-row">
           <span class="w-6 text-center text-sm shrink-0">${escapeHtml(tag.icon || '🏷️')}</span>
           <input type="text" data-rename-tag-idx="${idx}" value="${escapeHtml(tag.key)}"
-            class="flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73]" />
+            class="flex-1 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <button type="button" data-save-tag-idx="${idx}"
             class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
             儲存
@@ -2006,9 +2401,9 @@
       if (!list) return;
       const presets = state.presetMinutes;
       list.innerHTML = presets.map((min, idx) => `
-        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 flex-gap-row">
           <input type="number" step="0.5" min="0.5" data-rename-time-idx="${idx}" value="${min}"
-            class="w-24 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73] tabular-nums" />
+            class="w-24 px-2.5 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 tabular-nums" />
           <span class="flex-1 text-xs font-semibold text-slate-500 tabular-nums">
             分鐘（${formatMMSS(Math.round(min * 60))}）
           </span>
@@ -2032,12 +2427,12 @@
         const isMinus = sec < 0;
         const badgeCls = isMinus ? 'bg-rose-100 text-rose-700' : 'bg-cyan-100 text-[#0d4456]';
         return `
-          <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 flex-gap-row">
             <span class="${badgeCls} px-2 py-1 rounded-lg text-xs font-extrabold tabular-nums w-16 text-center shrink-0">
               ${formatDeltaLabel(sec)}
             </span>
             <input type="number" step="5" data-rename-adjust-idx="${idx}" value="${sec}"
-              class="w-20 px-2 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-[#125B73] tabular-nums" />
+              class="w-20 px-2 py-1.5 text-sm font-bold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 tabular-nums" />
             <span class="flex-1 text-xs font-semibold text-slate-500">秒</span>
             <button type="button" data-save-adjust-idx="${idx}"
               class="px-2.5 py-1.5 rounded-lg bg-[#125B73] hover:bg-[#0e4a5e] text-white text-xs font-bold">
@@ -2109,7 +2504,6 @@
         });
       }
 
-      // 洗衣機／消毒鍋 40 分鐘倒數按鈕
       const modalApplianceCtrl = document.getElementById('modal-appliance-control');
       const closeApplianceCtrl = () => {
         modalApplianceCtrl?.classList.add('hidden');
@@ -2138,13 +2532,11 @@
         showToast('已取消洗衣機／消毒鍋倒數', 'info');
       });
 
-      // 40 分鐘時間到確認按鈕
       document.getElementById('btn-ack-appliance-done')?.addEventListener('click', async () => {
         await resetApplianceTimer();
         showToast('已關閉洗衣機／消毒鍋提醒', 'success');
       });
 
-      // 晚上 8:30 洗衣服提醒彈窗按鈕
       const modalLaundry = document.getElementById('modal-laundry-reminder');
       const closeLaundryModal = () => {
         modalLaundry?.classList.add('hidden');
@@ -2156,14 +2548,12 @@
         await startApplianceTimer();
       });
 
-      // 語音切換
       document.getElementById('btn-voice-toggle')?.addEventListener('click', () => {
         state.voiceEnabled = !state.voiceEnabled;
         updateVoiceButtonUI();
         showToast(state.voiceEnabled ? '已開啟語音提醒' : '已切換為靜音模式', 'info');
       });
 
-      // 測試音效（同時解鎖瀏覽器音效限制）
       document.getElementById('btn-test-sound')?.addEventListener('click', () => {
         const prev = state.voiceEnabled;
         state.voiceEnabled = true;
@@ -2172,7 +2562,6 @@
         showToast('已播放測試提示音與語音', 'success');
       });
 
-      // 床位、治療項目與時間設定視窗
       const modalBeds = document.getElementById('modal-beds');
       document.getElementById('btn-manage-beds')?.addEventListener('click', () => {
         switchManageTab('beds');
@@ -2192,7 +2581,6 @@
       document.getElementById('btn-close-beds-modal')?.addEventListener('click', closeBedsModal);
       document.getElementById('btn-done-beds-modal')?.addEventListener('click', closeBedsModal);
 
-      // 本機字體大小調整按鈕
       document.getElementById('btn-font-dec')?.addEventListener('click', () => {
         applyFontScale(state.fontScale - 0.1, true);
       });
@@ -2204,7 +2592,6 @@
         showToast('已恢復本機預設字體大小（100%）', 'info');
       });
 
-      // 新增床位
       document.getElementById('btn-add-bed')?.addEventListener('click', async () => {
         const input = document.getElementById('input-new-bed-name');
         const name = (input?.value || '').trim();
@@ -2220,7 +2607,6 @@
         showToast(`已新增 ${name}`, 'success');
       });
 
-      // 修改／刪除床位
       document.getElementById('manage-beds-list')?.addEventListener('click', async (e) => {
         const saveBtn = e.target.closest('button[data-save-bed-name]');
         if (saveBtn) {
@@ -2240,7 +2626,6 @@
         }
       });
 
-      // 重設預設 6 床
       document.getElementById('btn-reset-default-beds')?.addEventListener('click', async () => {
         const currentIds = Object.keys(state.beds);
         for (const id of currentIds) {
@@ -2255,7 +2640,6 @@
         showToast('已重設為預設 6 床（床2、床3、床5、坐1、坐2、床1）', 'success');
       });
 
-      // 新增治療項目
       document.getElementById('btn-add-tag')?.addEventListener('click', async () => {
         const input = document.getElementById('input-new-tag-name');
         const name = (input?.value || '').trim();
@@ -2280,7 +2664,6 @@
         showToast(`已新增治療項目「${name}」`, 'success');
       });
 
-      // 修改／刪除治療項目
       document.getElementById('manage-tags-list')?.addEventListener('click', async (e) => {
         const saveBtn = e.target.closest('button[data-save-tag-idx]');
         if (saveBtn) {
@@ -2313,13 +2696,11 @@
         }
       });
 
-      // 重設預設 6 項治療
       document.getElementById('btn-reset-default-tags')?.addEventListener('click', async () => {
         await saveTagsToCloud(DEFAULT_CLINICAL_TAGS.map((t) => ({ ...t })));
         showToast('已重設為預設 6 項治療', 'success');
       });
 
-      // 新增預設時間
       document.getElementById('btn-add-preset')?.addEventListener('click', async () => {
         const input = document.getElementById('input-new-preset-min');
         const val = Math.round(Number(input?.value) * 10) / 10;
@@ -2337,7 +2718,6 @@
         showToast(`已新增 ${val}m`, 'success');
       });
 
-      // 修改／刪除預設時間
       document.getElementById('manage-times-list')?.addEventListener('click', async (e) => {
         const saveBtn = e.target.closest('button[data-save-time-idx]');
         if (saveBtn) {
@@ -2372,13 +2752,11 @@
         }
       });
 
-      // 重設預設時間
       document.getElementById('btn-reset-default-times')?.addEventListener('click', async () => {
         await savePresetMinutesToCloud([...DEFAULT_PRESET_MINUTES]);
         showToast('已重設為預設時間（4.5m / 9.5m / 14.5m / 25m）', 'success');
       });
 
-      // 新增倒數加減微調時間
       document.getElementById('btn-add-adjust')?.addEventListener('click', async () => {
         const sign = document.getElementById('select-adjust-sign')?.value === '-' ? -1 : 1;
         const rawVal = Number(document.getElementById('input-new-adjust-val')?.value);
@@ -2399,7 +2777,6 @@
         showToast(`已新增 ${formatDeltaLabel(sec)}`, 'success');
       });
 
-      // 修改／刪除倒數加減微調時間
       document.getElementById('manage-adjust-list')?.addEventListener('click', async (e) => {
         const saveBtn = e.target.closest('button[data-save-adjust-idx]');
         if (saveBtn) {
@@ -2434,13 +2811,11 @@
         }
       });
 
-      // 重設預設加減時間
       document.getElementById('btn-reset-default-adjust')?.addEventListener('click', async () => {
         await saveAdjustSecondsToCloud([...DEFAULT_ADJUST_SECONDS]);
         showToast('已重設為預設加減（-1m / -30s / +30s / +1m）', 'success');
       });
 
-      // 全部清床確認視窗
       const modalClear = document.getElementById('modal-confirm-clear');
       document.getElementById('btn-clear-all')?.addEventListener('click', () => {
         modalClear.classList.remove('hidden');
