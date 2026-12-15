@@ -73,12 +73,14 @@
     .grid { display: grid; }
     .flex-col { flex-direction: column; }
     .flex-row { flex-direction: row; }
+    .flex-wrap { flex-wrap: wrap; }
     .flex-1 { flex: 1 1 0%; }
     .shrink-0 { flex-shrink: 0; }
     .items-center { align-items: center; }
     .justify-between { justify-content: space-between; }
     .justify-center { justify-content: center; }
 
+    .relative { position: relative; }
     .fixed { position: fixed; }
     .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
     .bottom-3 { bottom: 0.75rem; }
@@ -270,6 +272,7 @@
     .bg-violet-50\/90 { background-color: rgba(245, 243, 255, 0.9); }
     .bg-violet-100 { background-color: #ede9fe; }
     .bg-violet-600 { background-color: #7c3aed; }
+    .bg-violet-600\/90 { background-color: rgba(124, 58, 237, 0.9); }
 
     /* 邊框、圓角與陰影 */
     .border { border-width: 1px; border-style: solid; }
@@ -293,6 +296,7 @@
     .border-teal-400 { border-color: #2dd4bf; }
     .border-emerald-400 { border-color: #34d399; }
     .border-emerald-400\/40 { border-color: rgba(52, 211, 153, 0.4); }
+    .border-amber-200\/70 { border-color: rgba(253, 230, 138, 0.7); }
     .border-amber-200\/90 { border-color: rgba(253, 230, 138, 0.9); }
     .border-amber-300 { border-color: #fcd34d; }
     .border-amber-400 { border-color: #fbbf24; }
@@ -307,6 +311,7 @@
     .border-red-600 { border-color: #dc2626; }
     .border-violet-200\/90 { border-color: rgba(221, 214, 254, 0.9); }
     .border-violet-300 { border-color: #c4b5fd; }
+    .border-violet-300\/40 { border-color: rgba(196, 181, 253, 0.4); }
     .border-violet-400 { border-color: #a78bfa; }
     .border-violet-500 { border-color: #8b5cf6; }
     .border-violet-600 { border-color: #7c3aed; }
@@ -349,6 +354,7 @@
     .hover\:bg-amber-50:hover { background-color: #fffbeb; }
     .hover\:bg-amber-100:hover { background-color: #fef3c7; }
     .hover\:bg-amber-200:hover { background-color: #fde68a; }
+    .hover\:bg-amber-400:hover { background-color: #fbbf24; }
     .hover\:bg-rose-100:hover { background-color: #ffe4e6; }
     .hover\:bg-rose-200:hover { background-color: #fecdd3; }
     .hover\:bg-rose-500\/50:hover { background-color: rgba(244, 63, 94, 0.5); }
@@ -356,6 +362,7 @@
     .hover\:bg-red-100:hover { background-color: #fee2e2; }
     .hover\:bg-red-500:hover { background-color: #ef4444; }
     .hover\:bg-red-700:hover { background-color: #b91c1c; }
+    .hover\:bg-violet-500:hover { background-color: #8b5cf6; }
     .hover\:bg-violet-700:hover { background-color: #6d28d9; }
     .hover\:text-slate-700:hover { color: #334155; }
     .hover\:text-amber-800:hover { color: #92400e; }
@@ -384,6 +391,7 @@
       .sm\:inline-block { display: inline-block !important; }
       .sm\:flex { display: flex !important; }
       .sm\:flex-row { flex-direction: row; }
+      .sm\:flex-nowrap { flex-wrap: nowrap; }
       .sm\:items-center { align-items: center; }
       .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -434,7 +442,7 @@
       .\32 xl\:inline { display: inline !important; }
     }
 
-    /* ==================== 四階段卡片狀態視覺樣式 ==================== */
+    /* ==================== 四階段卡片狀態視覺樣式與清晰超大床位浮水印 ==================== */
     .card-waiting {
       background: linear-gradient(180deg, #fffbeb 0%, #ffffff 60%);
     }
@@ -460,6 +468,53 @@
 
     .card-overtime {
       animation: overtimePulse 1.6s ease-in-out infinite;
+    }
+
+    /* 床位超大浮水印：置於卡片最上層（z-index: 5）並設定 pointer-events: none，絕不被按鈕遮蓋且完全不影響點擊 */
+    [data-bed-card] {
+      position: relative;
+    }
+    [data-bed-card] > *:not(.bed-watermark) {
+      position: relative;
+      z-index: 1;
+    }
+    .bed-watermark {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 5;
+      pointer-events: none;
+      -webkit-user-select: none;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      font-size: 4.2rem;
+    }
+    .bed-watermark.wm-long {
+      font-size: 2.8rem;
+    }
+    .wm-idle { color: rgba(15, 23, 42, 0.22); }
+    .wm-waiting { color: rgba(217, 119, 6, 0.25); }
+    .wm-pending { color: rgba(124, 58, 237, 0.25); }
+    .wm-needling { color: rgba(18, 91, 115, 0.24); }
+    .wm-overtime { color: rgba(220, 38, 38, 0.28); }
+
+    @media (min-width: 640px) {
+      .bed-watermark {
+        font-size: 6.8rem;
+      }
+      .bed-watermark.wm-long {
+        font-size: 4.5rem;
+      }
     }
 
     /* 自訂捲軸 */
@@ -499,6 +554,12 @@
 
     /* 橫向手機或較矮螢幕（高度 <= 540px）：功能上拉至床號旁，按鈕自動撐滿並全面放大 */
     @media (max-height: 540px) {
+      .bed-watermark {
+        font-size: 5rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 3.4rem !important;
+      }
       .compact-hide {
         display: none !important;
       }
@@ -693,6 +754,12 @@
 
     /* 桌電與診所大螢幕（寬度 >= 1024px 且高度 >= 600px）：全面放大字體且保留充足行高避免中文字被裁切 */
     @media (min-width: 1024px) and (min-height: 600px) {
+      .bed-watermark {
+        font-size: 9.5rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 6.2rem !important;
+      }
       .desktop-title {
         font-size: 1.45rem !important;
         line-height: 1.25 !important;
@@ -776,6 +843,12 @@
 
     /* 超大桌電螢幕（寬度 >= 1280px 且高度 >= 740px）：倒數與按鈕再放大一級 */
     @media (min-width: 1280px) and (min-height: 740px) {
+      .bed-watermark {
+        font-size: 11.5rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 7.5rem !important;
+      }
       .bed-name-badge {
         font-size: 1.65rem !important;
         line-height: 1.25 !important;
@@ -925,7 +998,7 @@
 
   <!-- ==================== 頂部精簡控制列 ==================== -->
   <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30">
-    <div class="compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+    <div class="compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
       <!-- 左側：標題、同步燈號與校準時鐘 -->
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden flex-gap-row">
         <div class="hidden sm:flex w-8 h-8 rounded-lg bg-white/15 items-center justify-center shrink-0">
@@ -944,8 +1017,16 @@
         </div>
       </div>
 
-      <!-- 右側：功能操作按鈕（含洗衣機／消毒鍋 40 分鐘倒數） -->
+      <!-- 右側：功能操作按鈕（含薰1／薰2、洗衣機／消毒鍋倒數） -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-gap-row">
+        <button id="btn-steam-1" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+          <span id="steam1-label">薰1</span>
+        </button>
+        <button id="btn-steam-2" type="button"
+          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+          <span id="steam2-label">薰2</span>
+        </button>
         <button id="btn-appliance-timer" type="button"
           class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-sky-600/90 hover:bg-sky-500 border border-sky-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
           <span id="appliance-icon">⏱️</span>
@@ -1061,8 +1142,25 @@
 
       <!-- 分頁 3：預設留針時間管理 -->
       <div id="tab-panel-times" class="hidden p-4 overflow-y-auto space-y-3 flex-1">
+        <!-- 薰蒸預設時間設定（薰1 / 薰2 共用） -->
+        <div class="p-3 rounded-xl bg-violet-50/90 border border-violet-200/90 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-violet-800">🌿 薰蒸預設時間（薰1／薰2）</span>
+            <span id="steam-duration-preview" class="text-[11px] font-bold text-violet-700 font-mono tabular-nums">09:48</span>
+          </div>
+          <div class="flex items-center gap-2 flex-gap-row">
+            <input id="input-steam-duration-min" type="number" step="0.1" min="0.5" value="9.8" placeholder="例如：9.8"
+              class="flex-1 min-w-0 px-3 py-1.5 text-sm font-bold rounded-xl border border-violet-300 bg-white focus:outline-none focus:ring-2 tabular-nums" />
+            <span class="text-xs font-bold text-violet-800 shrink-0">分鐘</span>
+            <button id="btn-save-steam-duration" type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold transition active:scale-95 shrink-0">
+              儲存
+            </button>
+          </div>
+        </div>
+
         <div class="flex gap-2 flex-gap-row">
-          <input id="input-new-preset-min" type="number" step="0.5" min="0.5" placeholder="輸入分鐘（如：15 或 4.5）"
+          <input id="input-new-preset-min" type="number" step="0.5" min="0.5" placeholder="輸入留針分鐘（如：15 或 4.5）"
             class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2" />
           <button id="btn-add-preset" type="button"
             class="px-4 py-2 rounded-xl bg-[#125B73] hover:bg-[#0e4a5e] text-white text-sm font-bold transition active:scale-95 shrink-0">
@@ -1134,6 +1232,15 @@
         <button id="btn-cancel-clear-all" type="button"
           class="py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-sm font-bold transition">
           取消
+        </button>
+        <button id="btn-confirm-clear-all" type="button"
+          class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
+          確認全部清床
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 晚上 8:30 洗衣服與平板停止充電自動提醒彈窗 ==================== -->
   <div id="modal-laundry-reminder" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border-2 border-amber-400">
@@ -1200,6 +1307,49 @@
           重設 40 分
         </button>
         <button id="btn-appliance-cancel" type="button"
+          class="py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs sm:text-sm font-bold transition">
+          取消倒數
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 薰蒸（薰1／薰2）倒數結束提醒彈窗 ==================== -->
+  <div id="modal-steam-done" class="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border-2 border-red-500">
+      <div class="p-5 text-center space-y-2.5">
+        <div class="w-14 h-14 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center text-3xl animate-bounce">🔔</div>
+        <h3 id="steam-done-title" class="text-lg font-black text-red-600">薰1 時間到了！</h3>
+        <p id="steam-done-desc" class="text-sm text-slate-600 font-semibold">薰蒸倒數已完成，請前往協助處理。</p>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200">
+        <button id="btn-ack-steam-done" type="button"
+          class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold transition active:scale-95">
+          ✓ 確認並關閉提醒
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 薰蒸（薰1／薰2）倒數中操作彈窗 ==================== -->
+  <div id="modal-steam-control" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden border border-slate-200">
+      <div class="p-5 text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-violet-100 text-violet-700 mx-auto flex items-center justify-center text-2xl">🌿</div>
+        <h3 id="steam-control-title" class="text-base font-extrabold text-slate-800">薰1 倒數中</h3>
+        <p class="text-2xl font-black text-violet-700 font-mono tabular-nums" id="steam-modal-remain">09:48</p>
+        <p class="text-xs text-slate-500">可於「⚙️ 床位 → ⏱️ 時間」自訂預設薰蒸分鐘數。</p>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2">
+        <button id="btn-steam-keep" type="button"
+          class="py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs sm:text-sm font-bold transition">
+          繼續倒數
+        </button>
+        <button id="btn-steam-restart" type="button"
+          class="py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold transition">
+          重新倒數
+        </button>
+        <button id="btn-steam-cancel" type="button"
           class="py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs sm:text-sm font-bold transition">
           取消倒數
         </button>
@@ -1278,6 +1428,7 @@
     ];
 
     const APPLIANCE_DURATION_SEC = 40 * 60;
+    const DEFAULT_STEAM_MINUTES = 9.8;
     const FONT_SCALE_STORAGE_KEY = 'clinic_board_font_scale';
 
     // ==================== 應用程式狀態 ====================
@@ -1288,6 +1439,14 @@
       adjustSeconds: [...DEFAULT_ADJUST_SECONDS],
       applianceTimer: { status: 'idle', startAt: null, durationSec: APPLIANCE_DURATION_SEC },
       announcedApplianceKey: null,
+      steamTimers: {
+        durationMinutes: DEFAULT_STEAM_MINUTES,
+        steam1: { status: 'idle', startAt: null, durationSec: Math.round(DEFAULT_STEAM_MINUTES * 60) },
+        steam2: { status: 'idle', startAt: null, durationSec: Math.round(DEFAULT_STEAM_MINUTES * 60) }
+      },
+      announcedSteamKeys: new Set(),
+      activeSteamModalKey: null,
+      activeSteamDoneKey: null,
       lastLaundryAlertDate: null,
       fontScale: 1,
       voiceEnabled: true,
@@ -1628,6 +1787,135 @@
       }
     }
 
+    async function saveSteamTimersToCloud(nextSteamTimers) {
+      state.steamTimers = {
+        durationMinutes: Number(nextSteamTimers.durationMinutes) || DEFAULT_STEAM_MINUTES,
+        steam1: { ...(nextSteamTimers.steam1 || { status: 'idle', startAt: null, durationSec: Math.round(DEFAULT_STEAM_MINUTES * 60) }) },
+        steam2: { ...(nextSteamTimers.steam2 || { status: 'idle', startAt: null, durationSec: Math.round(DEFAULT_STEAM_MINUTES * 60) }) }
+      };
+      updateAllSteamButtonsUI();
+      updateSteamDurationInputUI();
+
+      if (!state.isCloudSynced || !state.db || !state.user) return;
+      try {
+        await setDoc(getBedDocRef('_steam_timers'), {
+          ...state.steamTimers,
+          updatedAt: getSyncedNow()
+        });
+      } catch (err) {
+        console.error('薰蒸計時同步失敗:', err);
+      }
+    }
+
+    // ==================== 薰蒸（薰1／薰2）計時與提醒邏輯 ====================
+    function getSteamLabelName(key) {
+      return key === 'steam1' ? '薰1' : '薰2';
+    }
+
+    function getSteamRemainingSec(key) {
+      const t = state.steamTimers?.[key];
+      if (!t || t.status !== 'running' || !t.startAt) return null;
+      const duration = Number(t.durationSec) || Math.round((state.steamTimers.durationMinutes || DEFAULT_STEAM_MINUTES) * 60);
+      const elapsed = Math.floor((getSyncedNow() - t.startAt) / 1000);
+      return Math.max(0, duration - elapsed);
+    }
+
+    function updateSteamDurationInputUI() {
+      const mins = Number(state.steamTimers?.durationMinutes) || DEFAULT_STEAM_MINUTES;
+      const input = document.getElementById('input-steam-duration-min');
+      const preview = document.getElementById('steam-duration-preview');
+      if (input && document.activeElement !== input) input.value = String(mins);
+      if (preview) preview.textContent = formatMMSS(Math.round(mins * 60));
+    }
+
+    function updateSteamButtonUI(key) {
+      const btnId = key === 'steam1' ? 'btn-steam-1' : 'btn-steam-2';
+      const labelId = key === 'steam1' ? 'steam1-label' : 'steam2-label';
+      const btn = document.getElementById(btnId);
+      const label = document.getElementById(labelId);
+      const name = getSteamLabelName(key);
+      if (!btn || !label) return;
+
+      const remain = getSteamRemainingSec(key);
+      if (remain === null) {
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap';
+        label.textContent = name;
+      } else if (remain <= 0) {
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 border border-red-300 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap animate-pulse';
+        label.textContent = `🔔 ${name}到`;
+        if (state.activeSteamModalKey === key) {
+          const modalRemain = document.getElementById('steam-modal-remain');
+          if (modalRemain) modalRemain.textContent = '00:00';
+        }
+      } else {
+        const formatted = formatMMSS(remain);
+        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-200/70 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap font-mono tabular-nums';
+        label.textContent = `${name} ${formatted}`;
+        if (state.activeSteamModalKey === key) {
+          const modalRemain = document.getElementById('steam-modal-remain');
+          if (modalRemain) modalRemain.textContent = formatted;
+        }
+      }
+    }
+
+    function updateAllSteamButtonsUI() {
+      updateSteamButtonUI('steam1');
+      updateSteamButtonUI('steam2');
+    }
+
+    async function startSteamTimer(key) {
+      const mins = Number(state.steamTimers?.durationMinutes) || DEFAULT_STEAM_MINUTES;
+      const durationSec = Math.max(30, Math.round(mins * 60));
+      const now = getSyncedNow();
+      const nextTimers = {
+        ...state.steamTimers,
+        [key]: { status: 'running', startAt: now, durationSec }
+      };
+      await saveSteamTimersToCloud(nextTimers);
+      showToast(`已開始 ${getSteamLabelName(key)} 倒數（${mins} 分鐘）`, 'success');
+    }
+
+    async function resetSteamTimer(key) {
+      if (state.activeSteamDoneKey === key) {
+        const modalDone = document.getElementById('modal-steam-done');
+        modalDone?.classList.add('hidden');
+        modalDone?.classList.remove('flex');
+        state.activeSteamDoneKey = null;
+      }
+      const mins = Number(state.steamTimers?.durationMinutes) || DEFAULT_STEAM_MINUTES;
+      const nextTimers = {
+        ...state.steamTimers,
+        [key]: { status: 'idle', startAt: null, durationSec: Math.max(30, Math.round(mins * 60)) }
+      };
+      await saveSteamTimersToCloud(nextTimers);
+    }
+
+    function openSteamDoneModal(key) {
+      const modal = document.getElementById('modal-steam-done');
+      const title = document.getElementById('steam-done-title');
+      const desc = document.getElementById('steam-done-desc');
+      if (!modal || !title || !desc) return;
+      state.activeSteamDoneKey = key;
+      const name = getSteamLabelName(key);
+      title.textContent = `${name} 薰蒸時間到了！`;
+      desc.textContent = `${name} 倒數已完成，請記得前往協助處理。`;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const spokenName = key === 'steam1' ? '薰一' : '薰二';
+      speakText(`${spokenName}，薰蒸時間到了，請協助處理`);
+    }
+
+    function openSteamControlModal(key) {
+      const modal = document.getElementById('modal-steam-control');
+      const title = document.getElementById('steam-control-title');
+      if (!modal || !title) return;
+      state.activeSteamModalKey = key;
+      title.textContent = `${getSteamLabelName(key)} 薰蒸倒數中`;
+      updateSteamButtonUI(key);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
     // ==================== 洗衣機／消毒鍋與 20:30 提醒邏輯 ====================
     function getApplianceRemainingSec() {
       const t = state.applianceTimer;
@@ -1828,6 +2116,31 @@
                       }
                     }
                     updateApplianceButtonUI();
+                  }
+                  return;
+                }
+                if (docSnap.id === '_steam_timers') {
+                  const sData = docSnap.data();
+                  if (sData) {
+                    const mins = Number(sData.durationMinutes) > 0 ? Number(sData.durationMinutes) : DEFAULT_STEAM_MINUTES;
+                    const defaultSec = Math.round(mins * 60);
+                    state.steamTimers = {
+                      durationMinutes: mins,
+                      steam1: sData.steam1 && (sData.steam1.status === 'running' || sData.steam1.status === 'idle')
+                        ? { status: sData.steam1.status, startAt: sData.steam1.startAt || null, durationSec: Number(sData.steam1.durationSec) || defaultSec }
+                        : { status: 'idle', startAt: null, durationSec: defaultSec },
+                      steam2: sData.steam2 && (sData.steam2.status === 'running' || sData.steam2.status === 'idle')
+                        ? { status: sData.steam2.status, startAt: sData.steam2.startAt || null, durationSec: Number(sData.steam2.durationSec) || defaultSec }
+                        : { status: 'idle', startAt: null, durationSec: defaultSec }
+                    };
+                    if (state.activeSteamDoneKey && state.steamTimers[state.activeSteamDoneKey]?.status === 'idle') {
+                      const modalDone = document.getElementById('modal-steam-done');
+                      modalDone?.classList.add('hidden');
+                      modalDone?.classList.remove('flex');
+                      state.activeSteamDoneKey = null;
+                    }
+                    updateAllSteamButtonsUI();
+                    updateSteamDurationInputUI();
                   }
                   return;
                 }
@@ -2179,15 +2492,22 @@
       const isOvertime = timing.isOvertime;
 
       let cardClass = 'bg-white border-slate-200 border';
+      let wmColorClass = 'wm-idle';
       if (bed.status === 'waiting') {
         cardClass = bed.needledPending
           ? 'card-pending border-violet-500 border-2'
           : 'card-waiting border-amber-400 border-2';
+        wmColorClass = bed.needledPending ? 'wm-pending' : 'wm-waiting';
       } else if (bed.status === 'needling' && !isOvertime) {
         cardClass = 'card-needling border-[#125B73] border-2';
+        wmColorClass = 'wm-needling';
       } else if (bed.status === 'needling' && isOvertime) {
         cardClass = 'card-overtime border-red-600 border-2';
+        wmColorClass = 'wm-overtime';
       }
+
+      const wmSizeClass = String(bed.name || '').length >= 4 ? 'wm-long' : '';
+      const watermarkHTML = `<div class="bed-watermark ${wmColorClass} ${wmSizeClass}" aria-hidden="true">${escapeHtml(bed.name)}</div>`;
 
       const card = document.createElement('div');
       card.dataset.bedCard = bed.id;
@@ -2220,6 +2540,7 @@
         `).join('');
 
         card.innerHTML = `
+          ${watermarkHTML}
           <div class="idle-head flex items-center justify-between gap-1 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0 flex-gap-row">
               <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
@@ -2267,6 +2588,7 @@
       `;
 
       card.innerHTML = `
+        ${watermarkHTML}
         ${buildActiveTopHTML(bed, timing)}
         <div class="compact-active-controls flex flex-col gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100 shrink-0">
           ${tagRowHTML}
@@ -2314,6 +2636,21 @@
           }
         }
       }
+
+      ['steam1', 'steam2'].forEach((key) => {
+        const st = state.steamTimers?.[key];
+        if (st && st.status === 'running' && st.startAt) {
+          updateSteamButtonUI(key);
+          const remain = getSteamRemainingSec(key);
+          if (remain !== null && remain <= 0) {
+            const doneKey = `${key}_${st.startAt}_${st.durationSec}`;
+            if (!state.announcedSteamKeys.has(doneKey)) {
+              state.announcedSteamKeys.add(doneKey);
+              openSteamDoneModal(key);
+            }
+          }
+        }
+      });
 
       let needFullRerender = false;
       const beds = getSortedBeds();
@@ -2480,7 +2817,10 @@
       resetAdjust.classList.toggle('hidden', tab !== 'adjust');
 
       if (tab === 'tags') renderManageTagsList();
-      else if (tab === 'times') renderManageTimesList();
+      else if (tab === 'times') {
+        renderManageTimesList();
+        updateSteamDurationInputUI();
+      }
       else if (tab === 'adjust') renderManageAdjustList();
       else renderManageBedsList();
     }
@@ -2509,6 +2849,75 @@
         modalApplianceCtrl?.classList.add('hidden');
         modalApplianceCtrl?.classList.remove('flex');
       };
+
+      // 薰蒸 1／2 倒數按鈕與控制彈窗
+      const modalSteamCtrl = document.getElementById('modal-steam-control');
+      const closeSteamCtrl = () => {
+        modalSteamCtrl?.classList.add('hidden');
+        modalSteamCtrl?.classList.remove('flex');
+        state.activeSteamModalKey = null;
+      };
+      ['steam1', 'steam2'].forEach((key) => {
+        const btnId = key === 'steam1' ? 'btn-steam-1' : 'btn-steam-2';
+        document.getElementById(btnId)?.addEventListener('click', () => {
+          const remain = getSteamRemainingSec(key);
+          if (remain === null) {
+            startSteamTimer(key);
+          } else if (remain <= 0) {
+            openSteamDoneModal(key);
+          } else {
+            openSteamControlModal(key);
+          }
+        });
+      });
+      document.getElementById('btn-steam-keep')?.addEventListener('click', closeSteamCtrl);
+      document.getElementById('btn-steam-restart')?.addEventListener('click', async () => {
+        const key = state.activeSteamModalKey;
+        closeSteamCtrl();
+        if (key) await startSteamTimer(key);
+      });
+      document.getElementById('btn-steam-cancel')?.addEventListener('click', async () => {
+        const key = state.activeSteamModalKey;
+        closeSteamCtrl();
+        if (key) {
+          await resetSteamTimer(key);
+          showToast(`已取消 ${getSteamLabelName(key)} 倒數`, 'info');
+        }
+      });
+      document.getElementById('btn-ack-steam-done')?.addEventListener('click', async () => {
+        const key = state.activeSteamDoneKey;
+        if (key) {
+          await resetSteamTimer(key);
+          showToast(`已關閉 ${getSteamLabelName(key)} 提醒`, 'success');
+        } else {
+          const modalDone = document.getElementById('modal-steam-done');
+          modalDone?.classList.add('hidden');
+          modalDone?.classList.remove('flex');
+        }
+      });
+
+      // 薰蒸預設分鐘數設定（於「時間」分頁）
+      document.getElementById('input-steam-duration-min')?.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        const preview = document.getElementById('steam-duration-preview');
+        if (preview && Number.isFinite(val) && val > 0) {
+          preview.textContent = formatMMSS(Math.round(val * 60));
+        }
+      });
+      document.getElementById('btn-save-steam-duration')?.addEventListener('click', async () => {
+        const input = document.getElementById('input-steam-duration-min');
+        const val = Math.round(Number(input?.value) * 10) / 10;
+        if (!Number.isFinite(val) || val < 0.5) {
+          showToast('薰蒸時間需大於或等於 0.5 分鐘', 'warn');
+          return;
+        }
+        await saveSteamTimersToCloud({
+          ...state.steamTimers,
+          durationMinutes: val
+        });
+        showToast(`已更新薰蒸預設時間為 ${val} 分鐘（${formatMMSS(Math.round(val * 60))}）`, 'success');
+      });
+
       document.getElementById('btn-appliance-timer')?.addEventListener('click', () => {
         const remain = getApplianceRemainingSec();
         if (remain === null) {
@@ -2837,6 +3246,8 @@
       loadSavedFontScale();
       updateVoiceButtonUI();
       updateApplianceButtonUI();
+      updateAllSteamButtonsUI();
+      updateSteamDurationInputUI();
       bindEvents();
       initCloudSync();
       tickTimers();
