@@ -19,14 +19,20 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      overflow: hidden;
     }
 
     body {
       font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
-      height: 100vh;
-      height: 100dvh;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -200,9 +206,9 @@
     .text-slate-200 { color: #e2e8f0; }
     .text-slate-400 { color: #94a3b8; }
     .text-slate-500 { color: #64748b; }
-    .text-slate-600 { color: #475569; }
-    .text-slate-700 { color: #334155; }
-    .text-slate-800 { color: #1e293b; }
+    .text-slate-600 { color: #334155; }
+    .text-slate-700 { color: #0f172a; }
+    .text-slate-800 { color: #0f172a; }
     .text-\[\#0e4a5e\] { color: #0e4a5e; }
     .text-\[\#125B73\] { color: #125B73; }
     .text-\[\#0d4456\] { color: #0d4456; }
@@ -364,7 +370,7 @@
     .hover\:bg-red-700:hover { background-color: #b91c1c; }
     .hover\:bg-violet-500:hover { background-color: #8b5cf6; }
     .hover\:bg-violet-700:hover { background-color: #6d28d9; }
-    .hover\:text-slate-700:hover { color: #334155; }
+    .hover\:text-slate-700:hover { color: #0f172a; }
     .hover\:text-amber-800:hover { color: #92400e; }
     .hover\:text-red-700:hover { color: #b91c1c; }
     .hover\:border-amber-400:hover { border-color: #fbbf24; }
@@ -423,6 +429,8 @@
 
     @media (min-width: 1024px) {
       .lg\:inline { display: inline !important; }
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:items-center { align-items: center; }
       .lg\:p-3\.5 { padding: 0.875rem; }
       .lg\:p-4 { padding: 1rem; }
       .lg\:py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
@@ -442,7 +450,7 @@
       .\32 xl\:inline { display: inline !important; }
     }
 
-    /* ==================== 四階段卡片狀態視覺樣式與清晰超大床位浮水印 ==================== */
+    /* ==================== 四階段卡片狀態視覺樣式與高對比彩色床位浮水印 ==================== */
     .card-waiting {
       background: linear-gradient(180deg, #fffbeb 0%, #ffffff 60%);
     }
@@ -470,7 +478,7 @@
       animation: overtimePulse 1.6s ease-in-out infinite;
     }
 
-    /* 床位超大浮水印：置於卡片最上層（z-index: 5）並設定 pointer-events: none，絕不被按鈕遮蓋且完全不影響點擊 */
+    /* 彩色床位浮水印：捨棄會與黑色文字混濁的灰色，改用鮮明透亮的彩色與黑色文字拉開對比 */
     [data-bed-card] {
       position: relative;
     }
@@ -502,11 +510,11 @@
     .bed-watermark.wm-long {
       font-size: 2.8rem;
     }
-    .wm-idle { color: rgba(15, 23, 42, 0.22); }
-    .wm-waiting { color: rgba(217, 119, 6, 0.25); }
-    .wm-pending { color: rgba(124, 58, 237, 0.25); }
-    .wm-needling { color: rgba(18, 91, 115, 0.24); }
-    .wm-overtime { color: rgba(220, 38, 38, 0.28); }
+    .wm-idle { color: rgba(2, 132, 199, 0.24); }       /* 空床：鮮明湖水藍，與黑色按鈕字強烈區隔 */
+    .wm-waiting { color: rgba(234, 88, 12, 0.26); }    /* 未針：亮橘琥珀色 */
+    .wm-pending { color: rgba(124, 58, 237, 0.26); }   /* 已針待處理：亮紫羅蘭色 */
+    .wm-needling { color: rgba(13, 148, 136, 0.25); }  /* 留針中：翡翠青綠色 */
+    .wm-overtime { color: rgba(225, 29, 72, 0.30); }   /* 時間到：警示玫紅色 */
 
     @media (min-width: 640px) {
       .bed-watermark {
@@ -997,7 +1005,7 @@
 <body>
 
   <!-- ==================== 頂部精簡控制列 ==================== -->
-  <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30">
+  <header class="bg-[#0e4a5e] text-white shadow-md shrink-0 z-30" style="padding-top: env(safe-area-inset-top, 0px);">
     <div class="compact-header max-w-[1680px] mx-auto px-2 sm:px-4 py-1.5 sm:py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2">
       <!-- 左側：標題、同步燈號與校準時鐘 -->
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 overflow-hidden flex-gap-row">
@@ -1006,8 +1014,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
           </svg>
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
-          <h1 class="desktop-title text-[11px] sm:text-base lg:text-lg font-extrabold tracking-wide truncate">沐寬中醫針灸床動態看板</h1>
+        <div class="flex flex-col lg:flex-row lg:items-center lg:gap-2 min-w-0">
+          <h1 class="desktop-title text-[11px] sm:text-sm lg:text-lg font-extrabold tracking-wide leading-tight truncate">沐寬中醫針灸床動態看板</h1>
           <div class="desktop-status flex items-center gap-1 text-[10px] sm:text-xs text-cyan-100/90 whitespace-nowrap flex-gap-row">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
             <span id="sync-text" class="truncate max-w-[85px] sm:max-w-none">連線中...</span>
@@ -2534,7 +2542,7 @@
         const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
         const idleTreatmentButtons = tags.map((tag) => `
           <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-snug px-1.5 py-1">
+            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-800 font-extrabold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-snug px-1.5 py-1">
             ${tag.icon ? `<span class="hidden lg:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="whitespace-nowrap py-0.5">${escapeHtml(tag.key)}</span>
           </button>
         `).join('');
@@ -2543,7 +2551,7 @@
           ${watermarkHTML}
           <div class="idle-head flex items-center justify-between gap-1 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0 flex-gap-row">
-              <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
+              <span class="bed-name-badge bg-slate-200 text-slate-800 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                 ${escapeHtml(bed.name)}
               </span>
               <span class="bed-status-badge compact-hide hidden sm:inline-block bg-slate-100 text-slate-500 border-slate-200 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
@@ -2576,10 +2584,10 @@
             const selected = activeTags.includes(tag.key);
             const tagStyle = selected
               ? (tag.activeClass || TAG_COLOR_PALETTE[0])
-              : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200';
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200';
             return `
               <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
+                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
                 ${tag.icon ? `<span class="hidden 2xl:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="py-0.5">${escapeHtml(tag.key)}</span>
               </button>
             `;
