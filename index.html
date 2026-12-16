@@ -1585,12 +1585,47 @@
     }
 
     let audioCtx = null;
-    function playChime() {
+    let isSpeechPrimed = false;
+    window._activeUtterance = null;
+
+    // iPad / iOS Safari 專用：在任何觸控或點擊手勢當下解鎖音效與語音引擎
+    function unlockAudioOnInteraction() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          // 播放 1 樣本極短無聲緩衝區，正式解鎖 iPad 硬體音效通道
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
+        }
+      } catch (_) {}
+
+      try {
+        if (!isSpeechPrimed && 'speechSynthesis' in window) {
+          isSpeechPrimed = true;
+          window.speechSynthesis.getVoices();
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          primer.lang = 'zh-TW';
+          window.speechSynthesis.speak(primer);
+        }
+      } catch (_) {}
+    }
+
+    async function playChime() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
 
         const now = audioCtx.currentTime;
         const notes = [880, 1174.66];
@@ -1600,12 +1635,12 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now + idx * 0.16);
           gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.38);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.36);
+          osc.stop(now + idx * 0.16 + 0.4);
         });
       } catch (e) {
         console.warn('音效播放受限:', e);
@@ -1616,13 +1651,37 @@
       if (!state.voiceEnabled) return;
       playChime();
       try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
+        if (!('speechSynthesis' in window)) return;
+        const synth = window.speechSynthesis;
+        if (synth.paused) synth.resume();
+
+        const doSpeak = () => {
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'zh-TW';
           utter.rate = 1.0;
           utter.pitch = 1.0;
-          window.speechSynthesis.speak(utter);
+          utter.volume = 1.0;
+
+          const voices = synth.getVoices ? synth.getVoices() : [];
+          const zhVoice =
+            voices.find((v) => v.lang && v.lang.toLowerCase().includes('zh-tw')) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('zh'));
+          if (zhVoice) utter.voice = zhVoice;
+
+          // 保留全域參照，避免 iPad Safari 在朗讀中途將語音物件回收
+          window._activeUtterance = utter;
+          utter.onend = () => {
+            if (window._activeUtterance === utter) window._activeUtterance = null;
+          };
+          synth.speak(utter);
+        };
+
+        // iPad Safari 若在 cancel() 同一瞬間呼叫 speak() 會吞掉語音，需間隔 60ms
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(doSpeak, 60);
+        } else {
+          doSpeak();
         }
       } catch (e) {
         console.warn('語音播報受限:', e);
@@ -2966,12 +3025,14 @@
       });
 
       document.getElementById('btn-voice-toggle')?.addEventListener('click', () => {
+        unlockAudioOnInteraction();
         state.voiceEnabled = !state.voiceEnabled;
         updateVoiceButtonUI();
         showToast(state.voiceEnabled ? '已開啟語音提醒' : '已切換為靜音模式', 'info');
       });
 
       document.getElementById('btn-test-sound')?.addEventListener('click', () => {
+        unlockAudioOnInteraction();
         const prev = state.voiceEnabled;
         state.voiceEnabled = true;
         speakText('音效測試正常，床2留針時間到了');
@@ -3251,6 +3312,12 @@
 
     // ==================== 啟動應用程式 ====================
     window.addEventListener('DOMContentLoaded', () => {
+      document.addEventListener('touchstart', unlockAudioOnInteraction, { passive: true });
+      document.addEventListener('touchend', unlockAudioOnInteraction, { passive: true });
+      document.addEventListener('click', unlockAudioOnInteraction, { passive: true });
+      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
       loadSavedFontScale();
       updateVoiceButtonUI();
       updateApplianceButtonUI();
