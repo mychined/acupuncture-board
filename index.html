@@ -171,7 +171,7 @@
     .pt-1\.5 { padding-top: 0.375rem; }
 
     /* 舊版 Safari 13~14.0 沒有 flex gap 時的間距補強 */
-    .flex-gap-row > * + * { margin-left: 0.375rem; }
+    .flex-gap-row > * + * { margin-left: 0.25rem; }
     @supports (gap: 1px) {
       .flex-gap-row > * + * { margin-left: 0; }
     }
@@ -516,11 +516,11 @@
     .bed-watermark.wm-long {
       font-size: 2.8rem;
     }
-    .wm-idle { color: rgba(2, 132, 199, 0.24); }       /* 空床：鮮明湖水藍，與黑色按鈕字強烈區隔 */
-    .wm-waiting { color: rgba(234, 88, 12, 0.26); }    /* 未針：亮橘琥珀色 */
-    .wm-pending { color: rgba(124, 58, 237, 0.26); }   /* 已針待處理：亮紫羅蘭色 */
-    .wm-needling { color: rgba(13, 148, 136, 0.25); }  /* 留針中：翡翠青綠色 */
-    .wm-overtime { color: rgba(225, 29, 72, 0.30); }   /* 時間到：警示玫紅色 */
+    .wm-idle { color: rgba(2, 132, 199, 0.24); }
+    .wm-waiting { color: rgba(234, 88, 12, 0.26); }
+    .wm-pending { color: rgba(124, 58, 237, 0.26); }
+    .wm-needling { color: rgba(13, 148, 136, 0.25); }
+    .wm-overtime { color: rgba(225, 29, 72, 0.30); }
 
     @media (min-width: 640px) {
       .bed-watermark {
@@ -541,7 +541,7 @@
       border-radius: 9999px;
     }
 
-    /* 手機直向與 8.5 吋電子書／iPad mini 直向（寬度 < 1024px）：時間按鈕採 2 欄大按鈕，點擊面積加倍、不擠字 */
+    /* 手機直向與 8.5 吋電子書／iPad mini 直向（寬度 < 1024px）：時間按鈕採 2 欄大按鈕 */
     .preset-btn-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -559,7 +559,6 @@
         grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
       }
     }
-    /* 桌電寬螢幕（>= 1024px）或手機橫放（<= 540px 高度）：時間按鈕維持單排展開 */
     @media (min-width: 1024px), (max-height: 540px) {
       .preset-btn-grid {
         grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
@@ -585,6 +584,18 @@
       }
       .compact-tag-btn {
         font-size: 13.5px;
+      }
+    }
+
+    /* 手機直向頂部按鈕列自動均分滿寬，避免窄螢幕手機右側「全清」被裁切 */
+    @media (max-width: 639px) {
+      .header-actions-bar {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .header-actions-bar .desktop-header-btn:not(.steam-header-btn) {
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
       }
     }
 
@@ -908,13 +919,13 @@
 
     /* 薰蒸（薰1／薰2）特大按鈕樣式（全裝置等比放大，倒數時也維持大字體） */
     .steam-header-btn {
-      font-size: 18px !important;
+      font-size: 16px !important;
       font-weight: 900 !important;
       line-height: 1.2 !important;
-      padding: 0.45rem 0.9rem !important;
-      min-width: 66px;
+      padding: 0.36rem 0.65rem !important;
+      min-width: 56px;
       justify-content: center;
-      border-radius: 0.65rem !important;
+      border-radius: 0.6rem !important;
       letter-spacing: 0.02em;
     }
 
@@ -1100,7 +1111,7 @@
       </div>
 
       <!-- 右側：功能操作按鈕（含薰1／薰2、洗衣機／消毒鍋倒數） -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-gap-row">
+      <div class="header-actions-bar flex items-center gap-1 sm:gap-1.5 shrink-0 flex-gap-row">
         <button id="btn-steam-1" type="button"
           class="steam-header-btn desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
           <span id="steam1-label">薰1</span>
@@ -1637,7 +1648,7 @@
       return { waitedSec, needledSec, remainingSec, overtimeSec, isOvertime, progress };
     }
 
-    // ==================== 提示訊息與音效／語音播報 ====================
+    // ==================== 提示訊息與音效／語音播報（相容 iPad mini Safari） ====================
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -1660,173 +1671,172 @@
 
     let audioCtx = null;
     let isAudioUnlocked = false;
+    let isSpeechUnlocked = false;
     let chimeBlobUrl = null;
     let chimeAudioPool = [];
     let chimePoolIdx = 0;
+    let pendingSpeechTimer = null;
+    let repeatFallbackTimer = null;
+    let speechSessionId = 0;
     window._activeUtterance = null;
 
-    // 產生標準 16-bit PCM 雙音提醒鈴聲（叮咚、叮咚），透過 HTML5 <audio> 媒體通道播放
-    // 優點：舊版 iPad mini 即使誤開「鈴鐺靜音模式」也能正常出聲，且不會在倒數計時器中休眠
-    function getChimeBlobUrl() {
+    // 產生標準 16-bit PCM 雙音提醒鈴聲（叮咚、叮咚），透過 HTML5 <audio> 媒體通道播放（繞過 iPad 鈴鐺靜音限制）
+    function getChimeWavUrl() {
       if (chimeBlobUrl) return chimeBlobUrl;
-      try {
-        const sampleRate = 22050;
-        const durationSec = 1.15;
-        const numSamples = Math.floor(sampleRate * durationSec);
-        const buffer = new ArrayBuffer(44 + numSamples * 2);
-        const view = new DataView(buffer);
+      const sampleRate = 22050;
+      const durationSec = 1.05;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
 
-        const writeStr = (offset, str) => {
-          for (let i = 0; i < str.length; i++) {
-            view.setUint8(offset + i, str.charCodeAt(i));
-          }
-        };
-
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + numSamples * 2, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, 'data');
-        view.setUint32(40, numSamples * 2, true);
-
-        const notes = [
-          { start: 0.00, end: 0.24, freq: 880.0 },
-          { start: 0.20, end: 0.54, freq: 1174.66 },
-          { start: 0.58, end: 0.82, freq: 880.0 },
-          { start: 0.78, end: 1.14, freq: 1174.66 }
-        ];
-
-        for (let i = 0; i < numSamples; i++) {
-          const t = i / sampleRate;
-          let sample = 0;
-          for (let n = 0; n < notes.length; n++) {
-            const note = notes[n];
-            if (t >= note.start && t <= note.end) {
-              const localT = t - note.start;
-              const noteDur = note.end - note.start;
-              const env = Math.min(1, localT / 0.015) * Math.exp(-4.2 * (localT / noteDur));
-              sample += Math.sin(2 * Math.PI * note.freq * localT) * env * 0.45;
-            }
-          }
-          const clamped = Math.max(-1, Math.min(1, sample));
-          view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
         }
+      };
 
-        const blob = new Blob([buffer], { type: 'audio/wav' });
-        chimeBlobUrl = URL.createObjectURL(blob);
-      } catch (e) {
-        console.warn('鈴聲建立失敗:', e);
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      const notes = [
+        { freq: 880, start: 0.0, len: 0.22 },
+        { freq: 1174.66, start: 0.22, len: 0.28 },
+        { freq: 880, start: 0.54, len: 0.22 },
+        { freq: 1174.66, start: 0.76, len: 0.28 }
+      ];
+
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        let sample = 0;
+        for (let n = 0; n < notes.length; n++) {
+          const note = notes[n];
+          if (t >= note.start && t < note.start + note.len) {
+            const localT = t - note.start;
+            const attack = Math.min(1, localT / 0.015);
+            const decay = Math.exp(-localT * 6.5);
+            const env = attack * decay;
+            sample += Math.sin(2 * Math.PI * note.freq * localT) * env * 0.65;
+          }
+        }
+        const clamped = Math.max(-1, Math.min(1, sample));
+        view.setInt16(44 + i * 2, clamped * 32767, true);
       }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      chimeBlobUrl = URL.createObjectURL(blob);
       return chimeBlobUrl;
     }
 
     function ensureChimePool() {
-      if (chimeAudioPool.length > 0) return chimeAudioPool;
-      const url = getChimeBlobUrl();
-      if (!url) return chimeAudioPool;
-      for (let i = 0; i < 2; i++) {
-        const audio = document.createElement('audio');
-        audio.setAttribute('playsinline', '');
-        audio.preload = 'auto';
-        audio.src = url;
-        chimeAudioPool.push(audio);
+      if (chimeAudioPool.length > 0) return;
+      try {
+        const url = getChimeWavUrl();
+        for (let i = 0; i < 3; i++) {
+          const a = new Audio(url);
+          a.preload = 'auto';
+          chimeAudioPool.push(a);
+        }
+      } catch (e) {
+        console.warn('建立音訊池失敗:', e);
       }
-      return chimeAudioPool;
     }
 
-    // iPad / iOS Safari 專用：在 touchend / click 有效手勢當下解鎖媒體音訊與語音權限
-    function unlockAudioOnInteraction() {
-      const pool = ensureChimePool();
-      if (!isAudioUnlocked && pool.length > 0) {
-        pool.forEach((el) => {
-          try {
-            el.volume = 0.01;
-            const p = el.play();
+    function unlockAudioAndSpeech() {
+      if (!isAudioUnlocked) {
+        try {
+          ensureChimePool();
+          chimeAudioPool.forEach((a) => {
+            a.volume = 0;
+            const p = a.play();
             if (p && typeof p.then === 'function') {
               p.then(() => {
-                el.pause();
-                el.currentTime = 0;
-                el.volume = 1.0;
+                a.pause();
+                a.currentTime = 0;
+                a.volume = 1;
                 isAudioUnlocked = true;
               }).catch(() => {
-                el.volume = 1.0;
+                a.volume = 1;
               });
             } else {
-              setTimeout(() => {
-                try {
-                  el.pause();
-                  el.currentTime = 0;
-                } catch (_) {}
-                el.volume = 1.0;
-                isAudioUnlocked = true;
-              }, 30);
+              a.pause();
+              a.currentTime = 0;
+              a.volume = 1;
+              isAudioUnlocked = true;
             }
-          } catch (_) {
-            el.volume = 1.0;
+          });
+        } catch (_) {}
+
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            if (!audioCtx) audioCtx = new AudioContextClass();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
           }
-        });
+        } catch (_) {}
       }
 
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          if (!audioCtx) audioCtx = new AudioContextClass();
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
+      if (!isSpeechUnlocked) {
+        try {
+          if ('speechSynthesis' in window) {
+            const synth = window.speechSynthesis;
+            if (synth.getVoices) synth.getVoices();
+            const unlockUtter = new SpeechSynthesisUtterance(' ');
+            unlockUtter.lang = 'zh-TW';
+            unlockUtter.volume = 0;
+            unlockUtter.rate = 10;
+            unlockUtter.onstart = () => { isSpeechUnlocked = true; };
+            unlockUtter.onend = () => { isSpeechUnlocked = true; };
+            synth.speak(unlockUtter);
+            setTimeout(() => { isSpeechUnlocked = true; }, 300);
           }
-        }
-      } catch (_) {}
-
-      try {
-        if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
-          window.speechSynthesis.getVoices();
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
     }
 
     function playChime() {
-      let playedViaHtmlAudio = false;
+      let playedHtmlAudio = false;
       try {
-        const pool = ensureChimePool();
-        if (pool.length > 0) {
-          const el = pool[chimePoolIdx % pool.length];
-          chimePoolIdx += 1;
-          el.volume = 1.0;
-          try {
-            el.currentTime = 0;
-          } catch (_) {}
-          const p = el.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => {
-              isAudioUnlocked = true;
-            }).catch(() => {
+        ensureChimePool();
+        if (chimeAudioPool.length > 0) {
+          const a = chimeAudioPool[chimePoolIdx % chimeAudioPool.length];
+          chimePoolIdx++;
+          a.pause();
+          a.currentTime = 0;
+          a.volume = 1;
+          const p = a.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
               playWebAudioFallback();
             });
           }
-          playedViaHtmlAudio = true;
+          playedHtmlAudio = true;
         }
-      } catch (_) {}
+      } catch (e) {
+        console.warn('HTML5 鈴聲播放受限:', e);
+      }
 
-      if (!playedViaHtmlAudio) {
+      if (!playedHtmlAudio) {
         playWebAudioFallback();
       }
     }
 
-    async function playWebAudioFallback() {
+    function playWebAudioFallback() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') {
-          await audioCtx.resume();
-        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
 
         const now = audioCtx.currentTime;
         const notes = [880, 1174.66, 880, 1174.66];
@@ -1834,61 +1844,110 @@
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          const startAt = now + idx * 0.22;
-          osc.frequency.setValueAtTime(freq, startAt);
-          gain.gain.setValueAtTime(0.001, startAt);
-          gain.gain.exponentialRampToValueAtTime(0.35, startAt + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.28);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.24);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.24 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.24 + 0.22);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(startAt);
-          osc.stop(startAt + 0.3);
+          osc.start(now + idx * 0.24);
+          osc.stop(now + idx * 0.24 + 0.23);
         });
       } catch (e) {
-        console.warn('備援音效播放受限:', e);
+        console.warn('WebAudio 備援音效受限:', e);
       }
     }
 
-    function speakText(text) {
-      if (!state.voiceEnabled) return;
+    function speakText(text, force = false) {
+      if (!state.voiceEnabled && !force) return;
       playChime();
-      try {
-        if (!('speechSynthesis' in window)) return;
-        const synth = window.speechSynthesis;
-        if (synth.paused) synth.resume();
 
-        const doSpeak = () => {
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'zh-TW';
-          utter.rate = 1.0;
-          utter.pitch = 1.0;
-          utter.volume = 1.0;
+      speechSessionId += 1;
+      const currentSession = speechSessionId;
 
-          const voices = synth.getVoices ? synth.getVoices() : [];
-          const zhVoice =
-            voices.find((v) => v.lang && v.lang.toLowerCase().includes('zh-tw')) ||
-            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('zh'));
-          if (zhVoice) utter.voice = zhVoice;
-
-          window._activeUtterance = utter;
-          utter.onend = () => {
-            if (window._activeUtterance === utter) window._activeUtterance = null;
-          };
-          utter.onerror = () => {
-            if (window._activeUtterance === utter) window._activeUtterance = null;
-          };
-          synth.speak(utter);
-        };
-
-        if (synth.speaking) {
-          synth.cancel();
-          setTimeout(doSpeak, 80);
-        } else {
-          doSpeak();
-        }
-      } catch (e) {
-        console.warn('語音播報受限:', e);
+      if (pendingSpeechTimer) {
+        clearTimeout(pendingSpeechTimer);
+        pendingSpeechTimer = null;
       }
+      if (repeatFallbackTimer) {
+        clearTimeout(repeatFallbackTimer);
+        repeatFallbackTimer = null;
+      }
+
+      // 等 1.15 秒雙響鈴聲結束後再連續播報兩次語音，避免 iPad 媒體音訊與語音引擎互相搶占通道
+      pendingSpeechTimer = setTimeout(() => {
+        pendingSpeechTimer = null;
+        if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
+        try {
+          if (!('speechSynthesis' in window)) return;
+          const synth = window.speechSynthesis;
+          if (synth.paused) synth.resume();
+
+          const speakOnce = (round) => {
+            if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-TW';
+            utter.rate = 0.95;
+            utter.pitch = 1.0;
+            utter.volume = 1.0;
+
+            if (synth.getVoices) {
+              const voices = synth.getVoices();
+              const zhVoice = voices.find((v) => /zh[-_]TW/i.test(v.lang))
+                || voices.find((v) => /zh/i.test(v.lang));
+              if (zhVoice) utter.voice = zhVoice;
+            }
+
+            window._activeUtterance = utter;
+
+            if (round === 1) {
+              let triggeredSecond = false;
+              const triggerSecond = () => {
+                if (triggeredSecond || currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
+                triggeredSecond = true;
+                if (repeatFallbackTimer) {
+                  clearTimeout(repeatFallbackTimer);
+                  repeatFallbackTimer = null;
+                }
+                // 兩次播報之間停頓 0.45 秒，讓語句更清晰
+                pendingSpeechTimer = setTimeout(() => {
+                  pendingSpeechTimer = null;
+                  speakOnce(2);
+                }, 450);
+              };
+
+              utter.onend = () => {
+                if (window._activeUtterance === utter) window._activeUtterance = null;
+                triggerSecond();
+              };
+              utter.onerror = () => {
+                if (window._activeUtterance === utter) window._activeUtterance = null;
+              };
+
+              // 備援計時：防止部分行動瀏覽器未觸發 onend 導致漏念第二次
+              const estDurationMs = Math.max(2600, text.length * 280 + 700);
+              repeatFallbackTimer = setTimeout(() => {
+                repeatFallbackTimer = null;
+                if (!synth.speaking) triggerSecond();
+              }, estDurationMs);
+            } else {
+              utter.onend = () => {
+                if (window._activeUtterance === utter) window._activeUtterance = null;
+              };
+              utter.onerror = () => {
+                if (window._activeUtterance === utter) window._activeUtterance = null;
+              };
+            }
+
+            synth.speak(utter);
+          };
+
+          synth.cancel();
+          setTimeout(() => speakOnce(1), 100);
+        } catch (e) {
+          console.warn('語音播報受限:', e);
+        }
+      }, 1150);
     }
 
     function updateVoiceButtonUI() {
@@ -3097,11 +3156,11 @@
 
     // ==================== 事件委派與按鈕綁定 ====================
     function bindEvents() {
-      ensureChimePool();
-      // 舊版 iPad Safari 僅認可 touchend 與 click 為有效的音效解鎖手勢
-      ['touchend', 'click'].forEach((evtName) => {
-        document.addEventListener(evtName, unlockAudioOnInteraction, { passive: true });
-      });
+      // 全畫面首次觸控／點擊自動解鎖 iPad Safari 媒體音訊與語音合成引擎
+      const handleFirstGesture = () => unlockAudioAndSpeech();
+      document.addEventListener('touchstart', handleFirstGesture, { passive: true });
+      document.addEventListener('touchend', handleFirstGesture, { passive: true });
+      document.addEventListener('click', handleFirstGesture, { passive: true });
 
       const grid = document.getElementById('board-grid');
       if (grid) {
@@ -3240,11 +3299,9 @@
       });
 
       document.getElementById('btn-test-sound')?.addEventListener('click', () => {
-        const prev = state.voiceEnabled;
-        state.voiceEnabled = true;
-        speakText('音效測試正常，床2留針時間到了');
-        state.voiceEnabled = prev;
-        showToast('已播放測試提示音與語音', 'success');
+        unlockAudioAndSpeech();
+        speakText('音效測試正常，床2留針時間到了', true);
+        showToast('已播放測試提示音與語音（重複兩次）', 'success');
       });
 
       const modalBeds = document.getElementById('modal-beds');
