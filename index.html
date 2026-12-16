@@ -235,9 +235,11 @@
     .text-violet-800 { color: #5b21b6; }
 
     .bg-white { background-color: #ffffff; }
+    .bg-white\/85 { background-color: rgba(255, 255, 255, 0.85); }
     .bg-white\/10 { background-color: rgba(255, 255, 255, 0.1); }
     .bg-white\/15 { background-color: rgba(255, 255, 255, 0.15); }
     .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-50\/85 { background-color: rgba(248, 250, 252, 0.85); }
     .bg-slate-100 { background-color: #f1f5f9; }
     .bg-slate-200 { background-color: #e2e8f0; }
     .bg-slate-200\/80 { background-color: rgba(226, 232, 240, 0.8); }
@@ -248,6 +250,7 @@
     .bg-\[\#0e4a5e\] { background-color: #0e4a5e; }
     .bg-\[\#125B73\] { background-color: #125B73; }
     .bg-cyan-50 { background-color: #ecfeff; }
+    .bg-cyan-50\/85 { background-color: rgba(236, 254, 255, 0.85); }
     .bg-cyan-50\/90 { background-color: rgba(236, 254, 255, 0.9); }
     .bg-cyan-100 { background-color: #cffafe; }
     .bg-cyan-500\/95 { background-color: rgba(6, 182, 212, 0.95); }
@@ -260,6 +263,7 @@
     .bg-emerald-600\/90 { background-color: rgba(5, 150, 105, 0.9); }
     .bg-emerald-700 { background-color: #047857; }
     .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-50\/85 { background-color: rgba(255, 251, 235, 0.85); }
     .bg-amber-50\/90 { background-color: rgba(255, 251, 235, 0.9); }
     .bg-amber-100 { background-color: #fef3c7; }
     .bg-amber-400 { background-color: #fbbf24; }
@@ -273,8 +277,10 @@
     .bg-rose-500\/30 { background-color: rgba(244, 63, 94, 0.3); }
     .bg-rose-600 { background-color: #e11d48; }
     .bg-red-100 { background-color: #fee2e2; }
+    .bg-red-100\/85 { background-color: rgba(254, 226, 226, 0.85); }
     .bg-red-100\/90 { background-color: rgba(254, 226, 226, 0.9); }
     .bg-red-600 { background-color: #dc2626; }
+    .bg-violet-50\/85 { background-color: rgba(245, 243, 255, 0.85); }
     .bg-violet-50\/90 { background-color: rgba(245, 243, 255, 0.9); }
     .bg-violet-100 { background-color: #ede9fe; }
     .bg-violet-600 { background-color: #7c3aed; }
@@ -560,6 +566,28 @@
       }
     }
 
+    /* 治療項目按鈕（空床大按鈕與使用中床位標籤）全裝置字體放大 */
+    .idle-treatment-btn {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .compact-tag-btn {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+      padding-left: 0.125rem;
+      padding-right: 0.125rem;
+    }
+    @media (min-width: 640px) {
+      .idle-treatment-btn {
+        font-size: 18px;
+      }
+      .compact-tag-btn {
+        font-size: 13.5px;
+      }
+    }
+
     /* 橫向手機或較矮螢幕（高度 <= 540px）：功能上拉至床號旁，按鈕自動撐滿並全面放大 */
     @media (max-height: 540px) {
       .bed-watermark {
@@ -639,7 +667,7 @@
         min-height: 0 !important;
         height: 100% !important;
         padding: 0.15rem 0.1rem !important;
-        font-size: 14.5px !important;
+        font-size: 16.5px !important;
         font-weight: 800 !important;
         line-height: 1.25 !important;
         border-radius: 0.5rem !important;
@@ -752,7 +780,7 @@
         font-weight: 800 !important;
       }
       .compact-tag-btn {
-        font-size: 12.5px !important;
+        font-size: 14px !important;
         font-weight: 800 !important;
       }
       .compact-progress {
@@ -807,17 +835,17 @@
         font-size: 0.9rem !important;
       }
       .idle-treatment-btn {
-        font-size: 1.35rem !important;
+        font-size: 1.55rem !important;
         font-weight: 800 !important;
         line-height: 1.45 !important;
         border-radius: 0.75rem !important;
       }
       .compact-tag-btn {
-        font-size: 0.88rem !important;
-        font-weight: 700 !important;
+        font-size: 1.05rem !important;
+        font-weight: 800 !important;
         line-height: 1.4 !important;
-        padding-top: 0.42rem !important;
-        padding-bottom: 0.42rem !important;
+        padding-top: 0.45rem !important;
+        padding-bottom: 0.45rem !important;
       }
       .compact-preset-btn {
         font-size: 1.3rem !important;
@@ -865,7 +893,7 @@
         font-size: 3.75rem !important;
       }
       .idle-treatment-btn {
-        font-size: 1.5rem !important;
+        font-size: 1.75rem !important;
         line-height: 1.45 !important;
       }
       .compact-preset-btn {
@@ -874,7 +902,53 @@
         padding-bottom: 0.8rem !important;
       }
       .compact-tag-btn {
-        font-size: 0.92rem !important;
+        font-size: 1.15rem !important;
+      }
+    }
+
+    /* 薰蒸（薰1／薰2）特大按鈕樣式（全裝置等比放大，倒數時也維持大字體） */
+    .steam-header-btn {
+      font-size: 18px !important;
+      font-weight: 900 !important;
+      line-height: 1.2 !important;
+      padding: 0.45rem 0.9rem !important;
+      min-width: 66px;
+      justify-content: center;
+      border-radius: 0.65rem !important;
+      letter-spacing: 0.02em;
+    }
+
+    @media (min-width: 640px) {
+      .steam-header-btn {
+        font-size: 22px !important;
+        padding: 0.55rem 1.15rem !important;
+        min-width: 84px;
+        border-radius: 0.75rem !important;
+      }
+    }
+
+    @media (max-height: 540px) {
+      .steam-header-btn {
+        font-size: 16px !important;
+        padding: 0.3rem 0.75rem !important;
+        min-width: 60px;
+      }
+    }
+
+    @media (min-width: 1024px) and (min-height: 600px) {
+      .steam-header-btn {
+        font-size: 1.65rem !important;
+        padding: 0.65rem 1.5rem !important;
+        min-width: 108px;
+        border-radius: 0.85rem !important;
+      }
+    }
+
+    @media (min-width: 1280px) and (min-height: 740px) {
+      .steam-header-btn {
+        font-size: 1.9rem !important;
+        padding: 0.75rem 1.75rem !important;
+        min-width: 122px;
       }
     }
 
@@ -886,8 +960,8 @@
       --fs-bed-clear: 10px;
       --fs-timer: 20px;
       --fs-timer-label: 10px;
-      --fs-idle-btn: 12px;
-      --fs-tag-btn: 11px;
+      --fs-idle-btn: 15px;
+      --fs-tag-btn: 13px;
       --fs-preset-btn: 14px;
       --fs-adjust-btn: 12px;
       --fs-pending-btn: 12px;
@@ -903,8 +977,8 @@
         --fs-bed-clear: 12px;
         --fs-timer: 26px;
         --fs-timer-label: 12px;
-        --fs-idle-btn: 14px;
-        --fs-tag-btn: 12px;
+        --fs-idle-btn: 18px;
+        --fs-tag-btn: 13.5px;
         --fs-preset-btn: 17px;
         --fs-adjust-btn: 12px;
         --fs-pending-btn: 14px;
@@ -919,8 +993,8 @@
         --fs-bed-name: 13.5px;
         --fs-bed-clear: 12.5px;
         --fs-timer: 18.4px;
-        --fs-idle-btn: 14.5px;
-        --fs-tag-btn: 12.5px;
+        --fs-idle-btn: 16.5px;
+        --fs-tag-btn: 14px;
         --fs-preset-btn: 13.5px;
         --fs-pending-btn: 11px;
       }
@@ -933,8 +1007,8 @@
         --fs-bed-clear: 15px;
         --fs-timer: 50px;
         --fs-timer-label: 17px;
-        --fs-idle-btn: 21.5px;
-        --fs-tag-btn: 14px;
+        --fs-idle-btn: 25px;
+        --fs-tag-btn: 17px;
         --fs-preset-btn: 21px;
         --fs-adjust-btn: 15px;
         --fs-pending-btn: 17px;
@@ -948,8 +1022,8 @@
       :root {
         --fs-bed-name: 26px;
         --fs-timer: 60px;
-        --fs-idle-btn: 24px;
-        --fs-tag-btn: 15px;
+        --fs-idle-btn: 28px;
+        --fs-tag-btn: 18.5px;
         --fs-preset-btn: 23px;
       }
     }
@@ -1028,11 +1102,11 @@
       <!-- 右側：功能操作按鈕（含薰1／薰2、洗衣機／消毒鍋倒數） -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-gap-row">
         <button id="btn-steam-1" type="button"
-          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+          class="steam-header-btn desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
           <span id="steam1-label">薰1</span>
         </button>
         <button id="btn-steam-2" type="button"
-          class="desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
+          class="steam-header-btn desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap">
           <span id="steam2-label">薰2</span>
         </button>
         <button id="btn-appliance-timer" type="button"
@@ -1585,11 +1659,121 @@
     }
 
     let audioCtx = null;
-    let isSpeechPrimed = false;
+    let isAudioUnlocked = false;
+    let chimeBlobUrl = null;
+    let chimeAudioPool = [];
+    let chimePoolIdx = 0;
     window._activeUtterance = null;
 
-    // iPad / iOS Safari 專用：在任何觸控或點擊手勢當下解鎖音效與語音引擎
+    // 產生標準 16-bit PCM 雙音提醒鈴聲（叮咚、叮咚），透過 HTML5 <audio> 媒體通道播放
+    // 優點：舊版 iPad mini 即使誤開「鈴鐺靜音模式」也能正常出聲，且不會在倒數計時器中休眠
+    function getChimeBlobUrl() {
+      if (chimeBlobUrl) return chimeBlobUrl;
+      try {
+        const sampleRate = 22050;
+        const durationSec = 1.15;
+        const numSamples = Math.floor(sampleRate * durationSec);
+        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const view = new DataView(buffer);
+
+        const writeStr = (offset, str) => {
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
+        };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + numSamples * 2, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, numSamples * 2, true);
+
+        const notes = [
+          { start: 0.00, end: 0.24, freq: 880.0 },
+          { start: 0.20, end: 0.54, freq: 1174.66 },
+          { start: 0.58, end: 0.82, freq: 880.0 },
+          { start: 0.78, end: 1.14, freq: 1174.66 }
+        ];
+
+        for (let i = 0; i < numSamples; i++) {
+          const t = i / sampleRate;
+          let sample = 0;
+          for (let n = 0; n < notes.length; n++) {
+            const note = notes[n];
+            if (t >= note.start && t <= note.end) {
+              const localT = t - note.start;
+              const noteDur = note.end - note.start;
+              const env = Math.min(1, localT / 0.015) * Math.exp(-4.2 * (localT / noteDur));
+              sample += Math.sin(2 * Math.PI * note.freq * localT) * env * 0.45;
+            }
+          }
+          const clamped = Math.max(-1, Math.min(1, sample));
+          view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
+        }
+
+        const blob = new Blob([buffer], { type: 'audio/wav' });
+        chimeBlobUrl = URL.createObjectURL(blob);
+      } catch (e) {
+        console.warn('鈴聲建立失敗:', e);
+      }
+      return chimeBlobUrl;
+    }
+
+    function ensureChimePool() {
+      if (chimeAudioPool.length > 0) return chimeAudioPool;
+      const url = getChimeBlobUrl();
+      if (!url) return chimeAudioPool;
+      for (let i = 0; i < 2; i++) {
+        const audio = document.createElement('audio');
+        audio.setAttribute('playsinline', '');
+        audio.preload = 'auto';
+        audio.src = url;
+        chimeAudioPool.push(audio);
+      }
+      return chimeAudioPool;
+    }
+
+    // iPad / iOS Safari 專用：在 touchend / click 有效手勢當下解鎖媒體音訊與語音權限
     function unlockAudioOnInteraction() {
+      const pool = ensureChimePool();
+      if (!isAudioUnlocked && pool.length > 0) {
+        pool.forEach((el) => {
+          try {
+            el.volume = 0.01;
+            const p = el.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                el.pause();
+                el.currentTime = 0;
+                el.volume = 1.0;
+                isAudioUnlocked = true;
+              }).catch(() => {
+                el.volume = 1.0;
+              });
+            } else {
+              setTimeout(() => {
+                try {
+                  el.pause();
+                  el.currentTime = 0;
+                } catch (_) {}
+                el.volume = 1.0;
+                isAudioUnlocked = true;
+              }, 30);
+            }
+          } catch (_) {
+            el.volume = 1.0;
+          }
+        });
+      }
+
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass) {
@@ -1597,28 +1781,45 @@
           if (audioCtx.state === 'suspended') {
             audioCtx.resume().catch(() => {});
           }
-          // 播放 1 樣本極短無聲緩衝區，正式解鎖 iPad 硬體音效通道
-          const buffer = audioCtx.createBuffer(1, 1, 22050);
-          const source = audioCtx.createBufferSource();
-          source.buffer = buffer;
-          source.connect(audioCtx.destination);
-          source.start(0);
         }
       } catch (_) {}
 
       try {
-        if (!isSpeechPrimed && 'speechSynthesis' in window) {
-          isSpeechPrimed = true;
+        if ('speechSynthesis' in window && window.speechSynthesis.getVoices) {
           window.speechSynthesis.getVoices();
-          const primer = new SpeechSynthesisUtterance(' ');
-          primer.volume = 0;
-          primer.lang = 'zh-TW';
-          window.speechSynthesis.speak(primer);
         }
       } catch (_) {}
     }
 
-    async function playChime() {
+    function playChime() {
+      let playedViaHtmlAudio = false;
+      try {
+        const pool = ensureChimePool();
+        if (pool.length > 0) {
+          const el = pool[chimePoolIdx % pool.length];
+          chimePoolIdx += 1;
+          el.volume = 1.0;
+          try {
+            el.currentTime = 0;
+          } catch (_) {}
+          const p = el.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              isAudioUnlocked = true;
+            }).catch(() => {
+              playWebAudioFallback();
+            });
+          }
+          playedViaHtmlAudio = true;
+        }
+      } catch (_) {}
+
+      if (!playedViaHtmlAudio) {
+        playWebAudioFallback();
+      }
+    }
+
+    async function playWebAudioFallback() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
@@ -1628,22 +1829,23 @@
         }
 
         const now = audioCtx.currentTime;
-        const notes = [880, 1174.66];
+        const notes = [880, 1174.66, 880, 1174.66];
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.32, now + idx * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.38);
+          const startAt = now + idx * 0.22;
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.001, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.35, startAt + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.28);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.4);
+          osc.start(startAt);
+          osc.stop(startAt + 0.3);
         });
       } catch (e) {
-        console.warn('音效播放受限:', e);
+        console.warn('備援音效播放受限:', e);
       }
     }
 
@@ -1668,18 +1870,19 @@
             voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('zh'));
           if (zhVoice) utter.voice = zhVoice;
 
-          // 保留全域參照，避免 iPad Safari 在朗讀中途將語音物件回收
           window._activeUtterance = utter;
           utter.onend = () => {
+            if (window._activeUtterance === utter) window._activeUtterance = null;
+          };
+          utter.onerror = () => {
             if (window._activeUtterance === utter) window._activeUtterance = null;
           };
           synth.speak(utter);
         };
 
-        // iPad Safari 若在 cancel() 同一瞬間呼叫 speak() 會吞掉語音，需間隔 60ms
-        if (synth.speaking || synth.pending) {
+        if (synth.speaking) {
           synth.cancel();
-          setTimeout(doSpeak, 60);
+          setTimeout(doSpeak, 80);
         } else {
           doSpeak();
         }
@@ -1905,10 +2108,10 @@
 
       const remain = getSteamRemainingSec(key);
       if (remain === null) {
-        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap';
+        btn.className = 'steam-header-btn desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-violet-600/90 hover:bg-violet-500 border border-violet-300/40 text-white text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center gap-1 whitespace-nowrap';
         label.textContent = name;
       } else if (remain <= 0) {
-        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 border border-red-300 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap animate-pulse';
+        btn.className = 'steam-header-btn desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 border border-red-300 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap animate-pulse';
         label.textContent = `🔔 ${name}到`;
         if (state.activeSteamModalKey === key) {
           const modalRemain = document.getElementById('steam-modal-remain');
@@ -1916,7 +2119,7 @@
         }
       } else {
         const formatted = formatMMSS(remain);
-        btn.className = 'desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-200/70 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap font-mono tabular-nums';
+        btn.className = 'steam-header-btn desktop-header-btn px-2 sm:px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 border border-amber-200/70 text-white text-[11px] sm:text-xs font-extrabold transition active:scale-95 flex items-center gap-1 whitespace-nowrap font-mono tabular-nums';
         label.textContent = `${name} ${formatted}`;
         if (state.activeSteamModalKey === key) {
           const modalRemain = document.getElementById('steam-modal-remain');
@@ -2407,13 +2610,13 @@
           ? 'bg-violet-100 text-violet-800 border-violet-300'
           : 'bg-amber-100 text-amber-800 border-amber-300';
         const pillCls = isPending
-          ? 'bg-violet-50/90 border-violet-200/90'
-          : 'bg-amber-50/90 border-amber-200/90';
+          ? 'bg-violet-50/85 border-violet-200/90'
+          : 'bg-amber-50/85 border-amber-200/90';
         const labelCls = isPending ? 'text-violet-800' : 'text-amber-800';
         const timerCls = isPending ? 'text-violet-700' : 'text-amber-600';
         const pendingBtnCls = isPending
           ? 'bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm'
-          : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-400';
+          : 'bg-amber-50/85 hover:bg-amber-100 text-amber-800 border-amber-400';
 
         return `
           <div class="compact-active-top bed-top-wrap flex-1 min-h-0 flex flex-col justify-between gap-1.5">
@@ -2466,7 +2669,7 @@
                 </button>
               </div>
               <div class="bed-timer-box">
-                <div class="bed-timer-pill flex items-center justify-between bg-red-100/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-red-300">
+                <div class="bed-timer-pill flex items-center justify-between bg-red-100/85 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-red-300">
                   <span class="bed-timer-label compact-hide text-[10px] sm:text-xs font-extrabold text-red-700">超時</span>
                   <span class="compact-timer-text text-xl sm:text-2xl lg:text-3xl font-black text-red-600 tabular-nums font-mono leading-none mx-auto sm:mx-0" data-overtime-display="${bed.id}">
                     +${formatMMSS(timing.overtimeSec)}
@@ -2518,7 +2721,7 @@
               </button>
             </div>
             <div class="bed-timer-box">
-              <div class="bed-timer-pill flex items-center justify-between bg-cyan-50/90 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-cyan-200/80">
+              <div class="bed-timer-pill flex items-center justify-between bg-cyan-50/85 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 border border-cyan-200/80">
                 <button data-action="adjust" data-id="${bed.id}" data-delta-sec="-30" type="button"
                   class="compact-inline-flex compact-inline-adjust hidden bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 items-center justify-center transition active:scale-95 tabular-nums shrink-0">
                   -30s
@@ -2559,22 +2762,22 @@
       const isOvertime = timing.isOvertime;
 
       let cardClass = 'bg-white border-slate-200 border';
-      let wmColorClass = 'wm-idle';
+      let wmStateClass = 'wm-idle';
       if (bed.status === 'waiting') {
         cardClass = bed.needledPending
           ? 'card-pending border-violet-500 border-2'
           : 'card-waiting border-amber-400 border-2';
-        wmColorClass = bed.needledPending ? 'wm-pending' : 'wm-waiting';
+        wmStateClass = bed.needledPending ? 'wm-pending' : 'wm-waiting';
       } else if (bed.status === 'needling' && !isOvertime) {
         cardClass = 'card-needling border-[#125B73] border-2';
-        wmColorClass = 'wm-needling';
+        wmStateClass = 'wm-needling';
       } else if (bed.status === 'needling' && isOvertime) {
         cardClass = 'card-overtime border-red-600 border-2';
-        wmColorClass = 'wm-overtime';
+        wmStateClass = 'wm-overtime';
       }
 
-      const wmSizeClass = String(bed.name || '').length >= 4 ? 'wm-long' : '';
-      const watermarkHTML = `<div class="bed-watermark ${wmColorClass} ${wmSizeClass}" aria-hidden="true">${escapeHtml(bed.name)}</div>`;
+      const wmLongClass = String(bed.name || '').length >= 3 ? 'wm-long' : '';
+      const watermarkHTML = `<div class="bed-watermark ${wmStateClass} ${wmLongClass}" aria-hidden="true">${escapeHtml(bed.name)}</div>`;
 
       const card = document.createElement('div');
       card.dataset.bedCard = bed.id;
@@ -2585,7 +2788,7 @@
         const isActive = bed.status === 'needling' && Number(bed.targetMinutes) === min;
         const btnStyle = isActive
           ? 'bg-[#125B73] text-white border-[#125B73] shadow-sm'
-          : 'bg-white hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/40';
+          : 'bg-white/85 hover:bg-cyan-50 text-[#0d4456] border-[#125B73]/40';
         return `
           <button data-action="preset" data-id="${bed.id}" data-min="${min}" type="button"
             class="${btnStyle} compact-btn compact-preset-btn py-2 sm:py-2.5 lg:py-3 px-1 rounded-lg sm:rounded-xl border text-sm sm:text-base lg:text-lg font-extrabold transition active:scale-95 tabular-nums leading-snug whitespace-nowrap">
@@ -2601,7 +2804,7 @@
         const idleColsClass = tags.length <= 4 ? 'grid-cols-2' : (tags.length <= 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4');
         const idleTreatmentButtons = tags.map((tag) => `
           <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-800 font-extrabold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-snug px-1.5 py-1">
+            class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50/85 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-snug px-1.5 py-1">
             ${tag.icon ? `<span class="hidden lg:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="whitespace-nowrap py-0.5">${escapeHtml(tag.key)}</span>
           </button>
         `).join('');
@@ -2610,7 +2813,7 @@
           ${watermarkHTML}
           <div class="idle-head flex items-center justify-between gap-1 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0 flex-gap-row">
-              <span class="bed-name-badge bg-slate-200 text-slate-800 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
+              <span class="bed-name-badge bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-xs sm:text-sm lg:text-base font-black tracking-wide leading-none shrink-0">
                 ${escapeHtml(bed.name)}
               </span>
               <span class="bed-status-badge compact-hide hidden sm:inline-block bg-slate-100 text-slate-500 border-slate-200 px-1.5 sm:px-2 py-0.5 rounded-md border text-[10px] sm:text-xs font-bold leading-none whitespace-nowrap">
@@ -2643,10 +2846,10 @@
             const selected = activeTags.includes(tag.key);
             const tagStyle = selected
               ? (tag.activeClass || TAG_COLOR_PALETTE[0])
-              : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200';
+              : 'bg-slate-50/85 hover:bg-slate-100 text-slate-600 border-slate-200';
             return `
               <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-bold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
+                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
                 ${tag.icon ? `<span class="hidden 2xl:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="py-0.5">${escapeHtml(tag.key)}</span>
               </button>
             `;
@@ -2894,6 +3097,12 @@
 
     // ==================== 事件委派與按鈕綁定 ====================
     function bindEvents() {
+      ensureChimePool();
+      // 舊版 iPad Safari 僅認可 touchend 與 click 為有效的音效解鎖手勢
+      ['touchend', 'click'].forEach((evtName) => {
+        document.addEventListener(evtName, unlockAudioOnInteraction, { passive: true });
+      });
+
       const grid = document.getElementById('board-grid');
       if (grid) {
         grid.addEventListener('click', (e) => {
@@ -3025,14 +3234,12 @@
       });
 
       document.getElementById('btn-voice-toggle')?.addEventListener('click', () => {
-        unlockAudioOnInteraction();
         state.voiceEnabled = !state.voiceEnabled;
         updateVoiceButtonUI();
         showToast(state.voiceEnabled ? '已開啟語音提醒' : '已切換為靜音模式', 'info');
       });
 
       document.getElementById('btn-test-sound')?.addEventListener('click', () => {
-        unlockAudioOnInteraction();
         const prev = state.voiceEnabled;
         state.voiceEnabled = true;
         speakText('音效測試正常，床2留針時間到了');
@@ -3312,12 +3519,6 @@
 
     // ==================== 啟動應用程式 ====================
     window.addEventListener('DOMContentLoaded', () => {
-      document.addEventListener('touchstart', unlockAudioOnInteraction, { passive: true });
-      document.addEventListener('touchend', unlockAudioOnInteraction, { passive: true });
-      document.addEventListener('click', unlockAudioOnInteraction, { passive: true });
-      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
-        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-      }
       loadSavedFontScale();
       updateVoiceButtonUI();
       updateApplianceButtonUI();
