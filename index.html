@@ -456,7 +456,7 @@
       .\32 xl\:inline { display: inline !important; }
     }
 
-    /* ==================== 四階段卡片狀態視覺樣式與高對比彩色床位浮水印 ==================== */
+    /* ==================== 四階段卡片狀態視覺樣式與高對比直橫向彩色床位浮水印 ==================== */
     .card-waiting {
       background: linear-gradient(180deg, #fffbeb 0%, #ffffff 60%);
     }
@@ -484,13 +484,10 @@
       animation: overtimePulse 1.6s ease-in-out infinite;
     }
 
-    /* 彩色床位浮水印：捨棄會與黑色文字混濁的灰色，改用鮮明透亮的彩色與黑色文字拉開對比 */
+    /* 建立獨立堆疊層級：按鈕底色 < 彩色浮水印(z-5) < 治療文字白邊 / 已針待處理與清床白字(z-10) */
     [data-bed-card] {
       position: relative;
-    }
-    [data-bed-card] > *:not(.bed-watermark) {
-      position: relative;
-      z-index: 1;
+      z-index: 0;
     }
     .bed-watermark {
       position: absolute;
@@ -503,18 +500,21 @@
       -webkit-user-select: none;
       user-select: none;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       font-weight: 900;
-      line-height: 1;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
+      line-height: 0.96;
+      letter-spacing: 0;
       overflow: hidden;
-      font-size: 4.2rem;
+      font-size: 5rem;
+    }
+    .bed-watermark > span {
+      display: block;
     }
     .bed-watermark.wm-long {
-      font-size: 2.8rem;
+      font-size: 3.4rem;
     }
     .wm-idle { color: rgba(2, 132, 199, 0.24); }
     .wm-waiting { color: rgba(234, 88, 12, 0.26); }
@@ -522,12 +522,58 @@
     .wm-needling { color: rgba(13, 148, 136, 0.25); }
     .wm-overtime { color: rgba(225, 29, 72, 0.30); }
 
+    /* 已針待處理與完成取針並清床文字：強制置於浮水印之上並維持 100% 不透明純白 */
+    .bed-status-badge {
+      position: relative;
+      z-index: 10;
+    }
+    .waiting-pending-btn > span,
+    .desktop-overtime-btn > span {
+      position: relative;
+      z-index: 10;
+    }
+    .waiting-pending-btn.is-pending-btn,
+    .waiting-pending-btn.is-pending-btn > span,
+    .bed-status-badge.is-pending-badge,
+    .desktop-overtime-btn,
+    .desktop-overtime-btn > span {
+      color: #ffffff !important;
+      opacity: 1 !important;
+    }
+
+    /* 治療方式圖示與純白外框文字（置於浮水印上層，相容舊版 iPad Safari 與電子書，且隨字體大小自動等比縮放） */
+    .treatment-icon-top {
+      position: relative;
+      z-index: 10;
+    }
+    .treatment-text-outline {
+      position: relative;
+      z-index: 10;
+      letter-spacing: 0.02em;
+      text-shadow:
+        -0.1em -0.1em 0 #ffffff,
+         0     -0.13em 0 #ffffff,
+         0.1em -0.1em 0 #ffffff,
+        -0.13em 0      0 #ffffff,
+         0.13em 0      0 #ffffff,
+        -0.1em  0.1em  0 #ffffff,
+         0      0.13em 0 #ffffff,
+         0.1em  0.1em  0 #ffffff,
+         0      0      0.18em #ffffff,
+         0      0      0.26em rgba(255, 255, 255, 0.9);
+    }
+    @media (max-width: 639px) {
+      .compact-tag-btn .treatment-text-outline {
+        letter-spacing: 0;
+      }
+    }
+
     @media (min-width: 640px) {
       .bed-watermark {
-        font-size: 6.8rem;
+        font-size: 7.6rem;
       }
       .bed-watermark.wm-long {
-        font-size: 4.5rem;
+        font-size: 5rem;
       }
     }
 
@@ -547,6 +593,9 @@
     }
     .active-tag-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .active-tag-grid.is-filtered-tags {
+      grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)) !important;
     }
     .adjust-btn-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -602,10 +651,11 @@
     /* 橫向手機或較矮螢幕（高度 <= 540px）：功能上拉至床號旁，按鈕自動撐滿並全面放大 */
     @media (max-height: 540px) {
       .bed-watermark {
-        font-size: 5rem !important;
+        font-size: 4.2rem !important;
+        line-height: 0.92 !important;
       }
       .bed-watermark.wm-long {
-        font-size: 3.4rem !important;
+        font-size: 2.9rem !important;
       }
       .compact-hide {
         display: none !important;
@@ -771,6 +821,9 @@
         grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
         gap: 0.24rem !important;
       }
+      .compact-active-controls.is-overtime-controls {
+        grid-template-rows: minmax(0, 1fr) !important;
+      }
       .compact-active-controls .active-tag-grid,
       .compact-active-controls .preset-btn-grid {
         height: 100% !important;
@@ -802,10 +855,11 @@
     /* 桌電與診所大螢幕（寬度 >= 1024px 且高度 >= 600px）：全面放大字體且保留充足行高避免中文字被裁切 */
     @media (min-width: 1024px) and (min-height: 600px) {
       .bed-watermark {
-        font-size: 9.5rem !important;
+        font-size: 6.2rem !important;
+        line-height: 0.94 !important;
       }
       .bed-watermark.wm-long {
-        font-size: 6.2rem !important;
+        font-size: 4.2rem !important;
       }
       .desktop-title {
         font-size: 1.45rem !important;
@@ -891,10 +945,10 @@
     /* 超大桌電螢幕（寬度 >= 1280px 且高度 >= 740px）：倒數與按鈕再放大一級 */
     @media (min-width: 1280px) and (min-height: 740px) {
       .bed-watermark {
-        font-size: 11.5rem !important;
+        font-size: 7.5rem !important;
       }
       .bed-watermark.wm-long {
-        font-size: 7.5rem !important;
+        font-size: 5rem !important;
       }
       .bed-name-badge {
         font-size: 1.65rem !important;
@@ -914,6 +968,67 @@
       }
       .compact-tag-btn {
         font-size: 1.15rem !important;
+      }
+    }
+
+    /* 診所超大寬螢幕（寬度 >= 1440px 且高度 >= 860px）：直式浮水印再放大 */
+    @media (min-width: 1440px) and (min-height: 860px) {
+      .bed-watermark {
+        font-size: 10rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 6.6rem !important;
+      }
+    }
+
+    /* 橫式螢幕：床位浮水印自動改為橫式並排顯示，並依螢幕尺寸最佳化字級（直式螢幕維持原本直排） */
+    @media (orientation: landscape) {
+      .bed-watermark {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        line-height: 1 !important;
+        letter-spacing: 0.02em !important;
+        font-size: 6.4rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 4.2rem !important;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      .bed-watermark {
+        font-size: 5rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 3.5rem !important;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 1024px) and (min-height: 600px) {
+      .bed-watermark {
+        font-size: 7.5rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 5rem !important;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 1280px) and (min-height: 740px) {
+      .bed-watermark {
+        font-size: 9rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 6rem !important;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 1440px) and (min-height: 860px) {
+      .bed-watermark {
+        font-size: 11rem !important;
+      }
+      .bed-watermark.wm-long {
+        font-size: 7.2rem !important;
       }
     }
 
@@ -1586,6 +1701,15 @@
         .replace(/'/g, '&#39;');
     }
 
+    // 產生直橫向皆適用的床位浮水印片段（例如「床2」-> <span>床</span><span>2</span>，「床10」-> <span>床</span><span>10</span>）
+    function buildWatermarkHTML(bed, wmColorClass) {
+      const rawName = String(bed.name || '').trim();
+      const isLong = rawName.length >= 3;
+      const tokens = rawName.match(/\d+|[^\d]/g) || [rawName];
+      const spans = tokens.map((tk) => `<span>${escapeHtml(tk)}</span>`).join('');
+      return `<div class="bed-watermark ${wmColorClass}${isLong ? ' wm-long' : ''}" aria-hidden="true">${spans}</div>`;
+    }
+
     function createEmptyBed(id, name, order = 99) {
       return {
         id,
@@ -1648,7 +1772,7 @@
       return { waitedSec, needledSec, remainingSec, overtimeSec, isOvertime, progress };
     }
 
-    // ==================== 提示訊息與音效／語音播報（相容 iPad mini Safari） ====================
+    // ==================== 提示訊息與音效／語音播報（相容 iPad mini Safari，語音重複兩次） ====================
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
@@ -1670,284 +1794,92 @@
     }
 
     let audioCtx = null;
-    let isAudioUnlocked = false;
-    let isSpeechUnlocked = false;
-    let chimeBlobUrl = null;
-    let chimeAudioPool = [];
-    let chimePoolIdx = 0;
-    let pendingSpeechTimer = null;
-    let repeatFallbackTimer = null;
-    let speechSessionId = 0;
-    window._activeUtterance = null;
+    let audioUnlocked = false;
 
-    // 產生標準 16-bit PCM 雙音提醒鈴聲（叮咚、叮咚），透過 HTML5 <audio> 媒體通道播放（繞過 iPad 鈴鐺靜音限制）
-    function getChimeWavUrl() {
-      if (chimeBlobUrl) return chimeBlobUrl;
-      const sampleRate = 22050;
-      const durationSec = 1.05;
-      const numSamples = Math.floor(sampleRate * durationSec);
-      const buffer = new ArrayBuffer(44 + numSamples * 2);
-      const view = new DataView(buffer);
-
-      const writeStr = (offset, str) => {
-        for (let i = 0; i < str.length; i++) {
-          view.setUint8(offset + i, str.charCodeAt(i));
-        }
-      };
-
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + numSamples * 2, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, numSamples * 2, true);
-
-      const notes = [
-        { freq: 880, start: 0.0, len: 0.22 },
-        { freq: 1174.66, start: 0.22, len: 0.28 },
-        { freq: 880, start: 0.54, len: 0.22 },
-        { freq: 1174.66, start: 0.76, len: 0.28 }
-      ];
-
-      for (let i = 0; i < numSamples; i++) {
-        const t = i / sampleRate;
-        let sample = 0;
-        for (let n = 0; n < notes.length; n++) {
-          const note = notes[n];
-          if (t >= note.start && t < note.start + note.len) {
-            const localT = t - note.start;
-            const attack = Math.min(1, localT / 0.015);
-            const decay = Math.exp(-localT * 6.5);
-            const env = attack * decay;
-            sample += Math.sin(2 * Math.PI * note.freq * localT) * env * 0.65;
-          }
-        }
-        const clamped = Math.max(-1, Math.min(1, sample));
-        view.setInt16(44 + i * 2, clamped * 32767, true);
-      }
-
-      const blob = new Blob([buffer], { type: 'audio/wav' });
-      chimeBlobUrl = URL.createObjectURL(blob);
-      return chimeBlobUrl;
-    }
-
-    function ensureChimePool() {
-      if (chimeAudioPool.length > 0) return;
+    function unlockAudioEngine() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
       try {
-        const url = getChimeWavUrl();
-        for (let i = 0; i < 3; i++) {
-          const a = new Audio(url);
-          a.preload = 'auto';
-          chimeAudioPool.push(a);
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          // 播放極短無聲脈衝解鎖 iOS Safari Web Audio
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.connect(audioCtx.destination);
+          src.start(0);
         }
-      } catch (e) {
-        console.warn('建立音訊池失敗:', e);
-      }
+      } catch (_) {}
     }
 
-    function unlockAudioAndSpeech() {
-      if (!isAudioUnlocked) {
-        try {
-          ensureChimePool();
-          chimeAudioPool.forEach((a) => {
-            a.volume = 0;
-            const p = a.play();
-            if (p && typeof p.then === 'function') {
-              p.then(() => {
-                a.pause();
-                a.currentTime = 0;
-                a.volume = 1;
-                isAudioUnlocked = true;
-              }).catch(() => {
-                a.volume = 1;
-              });
-            } else {
-              a.pause();
-              a.currentTime = 0;
-              a.volume = 1;
-              isAudioUnlocked = true;
-            }
-          });
-        } catch (_) {}
-
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            if (!audioCtx) audioCtx = new AudioContextClass();
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-          }
-        } catch (_) {}
-      }
-
-      if (!isSpeechUnlocked) {
-        try {
-          if ('speechSynthesis' in window) {
-            const synth = window.speechSynthesis;
-            if (synth.getVoices) synth.getVoices();
-            const unlockUtter = new SpeechSynthesisUtterance(' ');
-            unlockUtter.lang = 'zh-TW';
-            unlockUtter.volume = 0;
-            unlockUtter.rate = 10;
-            unlockUtter.onstart = () => { isSpeechUnlocked = true; };
-            unlockUtter.onend = () => { isSpeechUnlocked = true; };
-            synth.speak(unlockUtter);
-            setTimeout(() => { isSpeechUnlocked = true; }, 300);
-          }
-        } catch (_) {}
-      }
-    }
-
+    // 雙響清脆提示鈴聲（叮咚、叮咚）
     function playChime() {
-      let playedHtmlAudio = false;
-      try {
-        ensureChimePool();
-        if (chimeAudioPool.length > 0) {
-          const a = chimeAudioPool[chimePoolIdx % chimeAudioPool.length];
-          chimePoolIdx++;
-          a.pause();
-          a.currentTime = 0;
-          a.volume = 1;
-          const p = a.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-              playWebAudioFallback();
-            });
-          }
-          playedHtmlAudio = true;
-        }
-      } catch (e) {
-        console.warn('HTML5 鈴聲播放受限:', e);
-      }
-
-      if (!playedHtmlAudio) {
-        playWebAudioFallback();
-      }
-    }
-
-    function playWebAudioFallback() {
       try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!AudioContextClass) return;
         if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
 
         const now = audioCtx.currentTime;
-        const notes = [880, 1174.66, 880, 1174.66];
-        notes.forEach((freq, idx) => {
+        const notes = [
+          { freq: 880, start: 0.0 },
+          { freq: 1174.66, start: 0.16 },
+          { freq: 880, start: 0.48 },
+          { freq: 1174.66, start: 0.64 }
+        ];
+        notes.forEach((n) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.24);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.24);
-          gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.24 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.24 + 0.22);
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + n.start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + 0.32);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.24);
-          osc.stop(now + idx * 0.24 + 0.23);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + 0.34);
         });
       } catch (e) {
-        console.warn('WebAudio 備援音效受限:', e);
+        console.warn('音效播放受限:', e);
       }
     }
 
-    function speakText(text, force = false) {
-      if (!state.voiceEnabled && !force) return;
+    // 響鈴並連續播報兩次中文語音（單一語音物件內建停頓重複兩次，完全相容舊版 iPad Safari 同步手勢要求）
+    function speakText(text) {
+      if (!state.voiceEnabled) return;
       playChime();
-
-      speechSessionId += 1;
-      const currentSession = speechSessionId;
-
-      if (pendingSpeechTimer) {
-        clearTimeout(pendingSpeechTimer);
-        pendingSpeechTimer = null;
-      }
-      if (repeatFallbackTimer) {
-        clearTimeout(repeatFallbackTimer);
-        repeatFallbackTimer = null;
-      }
-
-      // 等 1.15 秒雙響鈴聲結束後再連續播報兩次語音，避免 iPad 媒體音訊與語音引擎互相搶占通道
-      pendingSpeechTimer = setTimeout(() => {
-        pendingSpeechTimer = null;
-        if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
-        try {
-          if (!('speechSynthesis' in window)) return;
+      try {
+        if ('speechSynthesis' in window) {
           const synth = window.speechSynthesis;
-          if (synth.paused) synth.resume();
-
-          const speakOnce = (round) => {
-            if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = 'zh-TW';
-            utter.rate = 0.95;
-            utter.pitch = 1.0;
-            utter.volume = 1.0;
-
-            if (synth.getVoices) {
-              const voices = synth.getVoices();
-              const zhVoice = voices.find((v) => /zh[-_]TW/i.test(v.lang))
-                || voices.find((v) => /zh/i.test(v.lang));
-              if (zhVoice) utter.voice = zhVoice;
-            }
-
-            window._activeUtterance = utter;
-
-            if (round === 1) {
-              let triggeredSecond = false;
-              const triggerSecond = () => {
-                if (triggeredSecond || currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
-                triggeredSecond = true;
-                if (repeatFallbackTimer) {
-                  clearTimeout(repeatFallbackTimer);
-                  repeatFallbackTimer = null;
-                }
-                // 兩次播報之間停頓 0.45 秒，讓語句更清晰
-                pendingSpeechTimer = setTimeout(() => {
-                  pendingSpeechTimer = null;
-                  speakOnce(2);
-                }, 450);
-              };
-
-              utter.onend = () => {
-                if (window._activeUtterance === utter) window._activeUtterance = null;
-                triggerSecond();
-              };
-              utter.onerror = () => {
-                if (window._activeUtterance === utter) window._activeUtterance = null;
-              };
-
-              // 備援計時：防止部分行動瀏覽器未觸發 onend 導致漏念第二次
-              const estDurationMs = Math.max(2600, text.length * 280 + 700);
-              repeatFallbackTimer = setTimeout(() => {
-                repeatFallbackTimer = null;
-                if (!synth.speaking) triggerSecond();
-              }, estDurationMs);
-            } else {
-              utter.onend = () => {
-                if (window._activeUtterance === utter) window._activeUtterance = null;
-              };
-              utter.onerror = () => {
-                if (window._activeUtterance === utter) window._activeUtterance = null;
-              };
-            }
-
-            synth.speak(utter);
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+          }
+          const repeatedText = `${text}。${text}`;
+          const utter = new SpeechSynthesisUtterance(repeatedText);
+          utter.lang = 'zh-TW';
+          utter.rate = 0.98;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+          // 暫存於全域避免舊版 iOS Safari 垃圾回收導致念到一半中斷
+          window._activeUtterance = utter;
+          utter.onend = () => {
+            if (window._activeUtterance === utter) window._activeUtterance = null;
           };
-
-          synth.cancel();
-          setTimeout(() => speakOnce(1), 100);
-        } catch (e) {
-          console.warn('語音播報受限:', e);
+          utter.onerror = () => {
+            if (window._activeUtterance === utter) window._activeUtterance = null;
+          };
+          synth.speak(utter);
         }
-      }, 1150);
+      } catch (e) {
+        console.warn('語音播報受限:', e);
+      }
     }
 
     function updateVoiceButtonUI() {
@@ -2666,7 +2598,7 @@
         const isPending = Boolean(bed.needledPending);
         const nameBadgeCls = isPending ? 'bg-violet-600 text-white' : 'bg-amber-500 text-white';
         const statusBadgeCls = isPending
-          ? 'bg-violet-100 text-violet-800 border-violet-300'
+          ? 'is-pending-badge bg-violet-600 text-white border-violet-600'
           : 'bg-amber-100 text-amber-800 border-amber-300';
         const pillCls = isPending
           ? 'bg-violet-50/85 border-violet-200/90'
@@ -2674,7 +2606,7 @@
         const labelCls = isPending ? 'text-violet-800' : 'text-amber-800';
         const timerCls = isPending ? 'text-violet-700' : 'text-amber-600';
         const pendingBtnCls = isPending
-          ? 'bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm'
+          ? 'is-pending-btn bg-violet-600 hover:bg-violet-700 text-white border-violet-600 shadow-sm'
           : 'bg-amber-50/85 hover:bg-amber-100 text-amber-800 border-amber-400';
 
         return `
@@ -2742,7 +2674,7 @@
             </div>
             <button data-action="clear" data-id="${bed.id}" type="button"
               class="desktop-overtime-btn compact-hide w-full py-1.5 sm:py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95">
-              ✓ 完成取針並清床
+              <span>✓ 完成取針並清床</span>
             </button>
           </div>
         `;
@@ -2802,12 +2734,8 @@
             ${adjustButtonsHTML}
           </div>
 
-          <!-- 留針進度條 -->
-          <div class="shrink-0 space-y-0.5">
-            <div class="desktop-meta-text compact-hide flex items-center justify-between text-[10px] lg:text-xs text-slate-500 px-0.5 tabular-nums">
-              <span>等 ${formatMMSS(timing.waitedSec)}</span>
-              <span>留 <strong class="text-[#125B73]" data-needled-display="${bed.id}">${formatMMSS(timing.needledSec)}</strong>/${bed.targetMinutes}m</span>
-            </div>
+          <!-- 留針進度條（已依需求移除等／留小字） -->
+          <div class="shrink-0">
             <div class="compact-progress w-full h-1.5 lg:h-2 bg-slate-200 rounded-full overflow-hidden">
               <div data-progress-bar="${bed.id}" class="h-full bg-[#125B73] transition-all duration-500 rounded-full" style="width: ${timing.progress}%"></div>
             </div>
@@ -2821,22 +2749,21 @@
       const isOvertime = timing.isOvertime;
 
       let cardClass = 'bg-white border-slate-200 border';
-      let wmStateClass = 'wm-idle';
+      let wmColorClass = 'wm-idle';
       if (bed.status === 'waiting') {
         cardClass = bed.needledPending
           ? 'card-pending border-violet-500 border-2'
           : 'card-waiting border-amber-400 border-2';
-        wmStateClass = bed.needledPending ? 'wm-pending' : 'wm-waiting';
+        wmColorClass = bed.needledPending ? 'wm-pending' : 'wm-waiting';
       } else if (bed.status === 'needling' && !isOvertime) {
         cardClass = 'card-needling border-[#125B73] border-2';
-        wmStateClass = 'wm-needling';
+        wmColorClass = 'wm-needling';
       } else if (bed.status === 'needling' && isOvertime) {
         cardClass = 'card-overtime border-red-600 border-2';
-        wmStateClass = 'wm-overtime';
+        wmColorClass = 'wm-overtime';
       }
 
-      const wmLongClass = String(bed.name || '').length >= 3 ? 'wm-long' : '';
-      const watermarkHTML = `<div class="bed-watermark ${wmStateClass} ${wmLongClass}" aria-hidden="true">${escapeHtml(bed.name)}</div>`;
+      const watermarkHTML = buildWatermarkHTML(bed, wmColorClass);
 
       const card = document.createElement('div');
       card.dataset.bedCard = bed.id;
@@ -2864,7 +2791,7 @@
         const idleTreatmentButtons = tags.map((tag) => `
           <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
             class="idle-treatment-btn compact-btn w-full h-full min-h-[28px] sm:min-h-[34px] rounded-lg border border-slate-200 bg-slate-50/85 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 text-slate-700 font-bold text-xs lg:text-sm transition active:scale-95 flex items-center justify-center gap-0.5 sm:gap-1 leading-snug px-1.5 py-1">
-            ${tag.icon ? `<span class="hidden lg:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="whitespace-nowrap py-0.5">${escapeHtml(tag.key)}</span>
+            ${tag.icon ? `<span class="treatment-icon-top hidden lg:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="treatment-text-outline whitespace-nowrap py-0.5">${escapeHtml(tag.key)}</span>
           </button>
         `).join('');
 
@@ -2898,28 +2825,39 @@
       }
 
       card.className = `${cardClass} compact-card rounded-xl lg:rounded-2xl shadow-sm transition-all p-2 sm:p-2.5 lg:p-3.5 flex flex-col justify-between gap-1.5 lg:gap-2.5 h-full min-h-0 overflow-hidden`;
-      const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
-      const tagRowHTML = `
-        <div class="active-tag-grid grid gap-1" style="--cols: ${tags.length};">
-          ${tags.map((tag) => {
-            const selected = activeTags.includes(tag.key);
-            const tagStyle = selected
-              ? (tag.activeClass || TAG_COLOR_PALETTE[0])
-              : 'bg-slate-50/85 hover:bg-slate-100 text-slate-600 border-slate-200';
-            return `
-              <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
-                class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
-                ${tag.icon ? `<span class="hidden 2xl:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="py-0.5">${escapeHtml(tag.key)}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-      `;
+
+      // 超時狀態隱藏治療項目列，避免遮住「完成取針並清床」按鈕
+      let tagRowHTML = '';
+      if (!isOvertime) {
+        const activeTags = Array.isArray(bed.tags) ? bed.tags : [];
+        const matchedSelectedTags = tags.filter((tag) => activeTags.includes(tag.key));
+        // 等待中與留針倒數中：若有已選取的治療項目，只顯示已選項目並隱藏其餘項目
+        const shouldFilterTags = (bed.status === 'waiting' || bed.status === 'needling') && matchedSelectedTags.length > 0;
+        const displayTags = shouldFilterTags ? matchedSelectedTags : tags;
+        const filteredClass = shouldFilterTags ? 'is-filtered-tags' : '';
+
+        tagRowHTML = `
+          <div class="active-tag-grid ${filteredClass} grid gap-1" style="--cols: ${displayTags.length};">
+            ${displayTags.map((tag) => {
+              const selected = activeTags.includes(tag.key);
+              const tagStyle = selected
+                ? (tag.activeClass || TAG_COLOR_PALETTE[0])
+                : 'bg-slate-50/85 hover:bg-slate-100 text-slate-600 border-slate-200';
+              return `
+                <button data-action="tag" data-id="${bed.id}" data-tag="${escapeHtml(tag.key)}" type="button"
+                  class="${tagStyle} compact-btn compact-tag-btn py-1 px-1 rounded-md border text-[11px] sm:text-xs font-semibold transition active:scale-95 flex items-center justify-center gap-0.5 leading-snug whitespace-nowrap">
+                  ${tag.icon ? `<span class="treatment-icon-top hidden 2xl:inline shrink-0">${escapeHtml(tag.icon)}</span>` : ''}<span class="treatment-text-outline py-0.5">${escapeHtml(tag.key)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
 
       card.innerHTML = `
         ${watermarkHTML}
         ${buildActiveTopHTML(bed, timing)}
-        <div class="compact-active-controls flex flex-col gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100 shrink-0">
+        <div class="compact-active-controls ${isOvertime ? 'is-overtime-controls' : ''} flex flex-col gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 border-t border-slate-100 shrink-0">
           ${tagRowHTML}
           <div class="preset-btn-grid grid gap-1.5 sm:gap-2" style="--cols: ${presets.length};">
             ${presetButtons}
@@ -3156,11 +3094,9 @@
 
     // ==================== 事件委派與按鈕綁定 ====================
     function bindEvents() {
-      // 全畫面首次觸控／點擊自動解鎖 iPad Safari 媒體音訊與語音合成引擎
-      const handleFirstGesture = () => unlockAudioAndSpeech();
-      document.addEventListener('touchstart', handleFirstGesture, { passive: true });
-      document.addEventListener('touchend', handleFirstGesture, { passive: true });
-      document.addEventListener('click', handleFirstGesture, { passive: true });
+      // 首次點擊或觸控放開時解鎖音效引擎（不使用 touchstart 以免干擾 iPad Safari 測試按鈕語音）
+      document.addEventListener('click', unlockAudioEngine, { once: true });
+      document.addEventListener('touchend', unlockAudioEngine, { once: true });
 
       const grid = document.getElementById('board-grid');
       if (grid) {
@@ -3299,9 +3235,12 @@
       });
 
       document.getElementById('btn-test-sound')?.addEventListener('click', () => {
-        unlockAudioAndSpeech();
-        speakText('音效測試正常，床2留針時間到了', true);
-        showToast('已播放測試提示音與語音（重複兩次）', 'success');
+        unlockAudioEngine();
+        const prev = state.voiceEnabled;
+        state.voiceEnabled = true;
+        speakText('音效測試正常，床2留針時間到了');
+        state.voiceEnabled = prev;
+        showToast('已播放測試提示音與兩次語音', 'success');
       });
 
       const modalBeds = document.getElementById('modal-beds');
