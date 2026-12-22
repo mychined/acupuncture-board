@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=-oR-LSchCDbIUniHKDXQ6d9SqqC_tg1R7fS7p8Z9n70cpMFeuw2T0eECiBdP3xjbYzlo-b0g2PDdRrOf7yTrH2dZiGKPt5ehA8LmnRBlB_-UYCr6Vp-ChghN1OiWOBawuv-SR97ehoVI91B-OTQcN1SWhePVbLLKq0plisLP7WSvIxr6FlWJusRr60P0j8J8cGIZo1tPzyUQLhvt7f8ubglvp-eN9eqKinRkAUMfziEi4o3yfy36yWsNarpjHoNy9gu7VYpkGGegklzFwv5YctHu7I-2i4hNJFCCsF-71eIBeyhCeOzKghiaEsMvYliS" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=O-ARup0tZbwsHhX06P2P2CRT_b5adPMpkk2CPCvZ19cRCPide0pl7f7k8RfcCvxxYM1k5Okn5j2eP9Ib9ymbvM0-i_1GvfTRq24yLap0VpTZ9etRVGbQOW8fOZ2lsrOtzf9qe7QM4FYh7xiVe59b8p2X85Do5LWCua1YQWrBouOHr8edAGV0MsEK-DAQGwiwnDv58YtmXVlMbass9sZE2bQuTapclAdhHrCRihu3DAPy7tyHTkZZc7uMdjsel8gMnlgkt0o77QK29tS5aBxnNA5VvSveR9a781Iv_Tgt8fu9To9Pz8nD3UAA-LdO5UJ6" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1371,9 +1371,15 @@
         </div>
       </div>
 
-      <!-- 本機音效與語音試聽測試列 -->
+      <!-- 本機音效與語音模式測試列 -->
       <div class="px-3.5 py-2 bg-emerald-100 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-        <span class="text-xs font-extrabold text-emerald-800">🔊 測試本機鈴聲與語音播報</span>
+        <div class="flex items-center gap-1.5 min-w-0 flex-gap-row">
+          <span class="text-xs font-extrabold text-emerald-800 whitespace-nowrap">🔊 語音模式</span>
+          <button id="btn-toggle-voice-engine" type="button"
+            class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-emerald-400 text-emerald-800 text-[11px] font-extrabold transition active:scale-95 whitespace-nowrap">
+            雲端精簡
+          </button>
+        </div>
         <button id="btn-modal-test-voice" type="button"
           class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-500 text-white text-xs font-bold transition active:scale-95 shrink-0">
           ▶ 立即試聽
@@ -1893,6 +1899,7 @@
     const APPLIANCE_DURATION_SEC = 40 * 60;
     const DEFAULT_STEAM_MINUTES = 9.8;
     const FONT_SCALE_STORAGE_KEY = 'clinic_board_font_scale';
+    const VOICE_ENGINE_STORAGE_KEY = 'clinic_board_voice_engine';
 
     // ==================== 應用程式狀態 ====================
     const state = {
@@ -1920,6 +1927,7 @@
       lastLaundryAlertDate: null,
       fontScale: 1,
       voiceEnabled: true,
+      voiceEngine: 'cloud', // 'cloud' (穩定出聲) 或 'native' (系統語音可調快語速)
       announcedOvertime: new Set(),
       clockOffsetMs: 0,
       isCloudSynced: false,
@@ -2344,7 +2352,7 @@
           if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'zh-TW';
-          utter.rate = 1.25;
+          utter.rate = 1.35;
           utter.pitch = 1.0;
           utter.volume = 1.0;
           window._activeUtterance = utter;
@@ -2424,6 +2432,12 @@
         pendingSpeechTimer = null;
         if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
 
+        // 若本機切換為「系統語音（1.35x 極速）」，直接使用 iPad 內建語音引擎
+        if (state.voiceEngine === 'native') {
+          fallbackWebSpeech(text, currentSession, force);
+          return;
+        }
+
         ensureAudioElements();
         if (!ttsAudio) {
           fallbackWebSpeech(text, currentSession, force);
@@ -2442,7 +2456,8 @@
         };
 
         // 直接將兩次播報合併於同一段語音（以中文逗號自然停頓，避免空白字元或重播被 iPad 中斷）
-        const repeatedText = `${text}，${text}`;
+        const compactText = String(text || '').replace(/[，、。]/g, '');
+        const repeatedText = `${compactText}，${compactText}`;
         const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=tw-ob&q=${encodeURIComponent(repeatedText)}`;
 
         ttsAudio.onended = null;
@@ -2547,6 +2562,22 @@
           localStorage.setItem(FONT_SCALE_STORAGE_KEY, String(clamped));
         } catch (_) {}
       }
+    }
+
+    function updateVoiceEngineUI() {
+      const btn = document.getElementById('btn-toggle-voice-engine');
+      if (!btn) return;
+      btn.textContent = state.voiceEngine === 'native' ? '系統極速(1.35x)' : '雲端精簡';
+    }
+
+    function loadSavedVoiceEngine() {
+      try {
+        const saved = localStorage.getItem(VOICE_ENGINE_STORAGE_KEY);
+        if (saved === 'native' || saved === 'cloud') {
+          state.voiceEngine = saved;
+        }
+      } catch (_) {}
+      updateVoiceEngineUI();
     }
 
     function loadSavedFontScale() {
@@ -2849,7 +2880,7 @@
       descEl.textContent = `自訂倒數計時已完成，請記得前往處理。`;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      speakText(`${name}，時間到了，請記得處理`);
+      speakText(`${name}時間到了`);
     }
 
     async function startCustomTimer(title, durationSec) {
@@ -3085,7 +3116,7 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       const spokenName = key === 'steam1' ? '薰一' : '薰二';
-      speakText(`${spokenName}，薰蒸時間到了，請協助處理`);
+      speakText(`${spokenName}薰蒸時間到`);
     }
 
     function openSteamControlModal(key) {
@@ -3172,7 +3203,7 @@
       if (!modal) return;
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      speakText('晚上八點半了，提醒您記得洗毛巾');
+      speakText('八點半記得洗毛巾');
     }
 
     function openApplianceDoneModal() {
@@ -3185,7 +3216,7 @@
       if (descEl) descEl.textContent = isLaundry ? '40 分鐘倒數已完成，請記得前往晾衣服喔。' : '40 分鐘倒數已完成，請記得前往處理。';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
-      speakText(isLaundry ? '40 分鐘時間到了，提醒您記得晾衣服' : '洗衣機、消毒鍋 40 分鐘時間到了，請記得處理');
+      speakText(isLaundry ? '時間到了記得晾衣服' : '洗衣消毒時間到了');
     }
 
     function getDeviceSyncId() {
@@ -3965,7 +3996,7 @@
           const announceKey = `${bed.id}_${bed.needlingStartAt}_${bed.targetMinutes}`;
           if (!state.announcedOvertime.has(announceKey)) {
             state.announcedOvertime.add(announceKey);
-            speakText(`${bed.name}，留針時間到了，請協助取針`);
+            speakText(`${bed.name}時間到請取針`);
           }
         }
 
@@ -4384,9 +4415,18 @@
         await dismissHelpCall();
       });
 
+      document.getElementById('btn-toggle-voice-engine')?.addEventListener('click', () => {
+        state.voiceEngine = state.voiceEngine === 'cloud' ? 'native' : 'cloud';
+        try {
+          localStorage.setItem(VOICE_ENGINE_STORAGE_KEY, state.voiceEngine);
+        } catch (_) {}
+        updateVoiceEngineUI();
+        showToast(state.voiceEngine === 'native' ? '已切換為「系統極速語音 1.35x」' : '已切換為「雲端精簡語音」', 'info');
+      });
+
       document.getElementById('btn-modal-test-voice')?.addEventListener('click', () => {
         unlockAudioEngine();
-        speakText('音效測試正常，床2留針時間到了', true);
+        speakText('床2時間到請取針', true);
         const voiceCount = ('speechSynthesis' in window && window.speechSynthesis.getVoices)
           ? window.speechSynthesis.getVoices().filter((v) => /zh/i.test(v.lang)).length
           : 0;
@@ -4666,6 +4706,7 @@
     // ==================== 啟動應用程式 ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadSavedFontScale();
+      loadSavedVoiceEngine();
       updateVoiceButtonUI();
       updateApplianceButtonUI();
       updateAllSteamButtonsUI();
