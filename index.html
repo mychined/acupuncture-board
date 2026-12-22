@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=cDCQCLdT19_opfL8MC_dvNolaqBePkyBEtCyLaPaeAshS2GccrWIw2VZzmlNTMf4T2It_j3GnWTmaYuvtiWUXr3Yugj4yPeb2U2GSpkYJ2FjyfHF1MUh5GsyckF6T0JVkrECcTT05rChN_9wzxR0zF9wX7TdzNJGovf6YZoFBttAYzCMLsJsejB724r3Rzd1RSdsY8-W9NBmpSvobHJAOREQ1rsBXG5zZKsLH9zbJqTxaSg1s0hA4yEWddVo5t7ErlTIFqZww_VZR-XY50AzQJTz6cOebpwxlvKt3DvNuKl7h1NGvcxxd4XN9pAkwLl3" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=zTYunPHRKHNuAbF2hOQOklt1-a5B6-YDj2yVI8TizriAbh-NsYnF-EpkS7Ykqcs-D3vgAtLxO4zZbKblIsWc0WW3Vag3VQOwYHLePb9lXyaBNdTU1Jpkf5xqUAJhTVV5COkb9i_hQWOFvOJ2AJWoRtSOSoEVNHdUqzv7wejyIeS9vp1aW52Hvu0PxYxn1-9YZmQ5w29bi1sYtS6h_ezLWmh3OAe6RMJxmiUDgrw0Nu_2kNirAbhmAetShiQQhf5GKq2xlZlJzBGXJ0Zcbfw-QPg_jHDNbEP6zXy5BkAL-XFx-wS3hA5xMD3suA9NbVSZ" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2441,9 +2441,9 @@
           fallbackWebSpeech(text, currentSession, force);
         };
 
-        // 直接將兩次播報合併於同一段語音（以句號停頓），確保 iPad 100% 念滿兩次不中斷
-        const repeatedText = `${text}。 ${text}`;
-        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=gtx&q=${encodeURIComponent(repeatedText)}`;
+        // 直接將兩次播報合併於同一段語音（以中文逗號自然停頓，避免空白字元或重播被 iPad 中斷）
+        const repeatedText = `${text}，${text}`;
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=tw-ob&q=${encodeURIComponent(repeatedText)}`;
 
         ttsAudio.onended = null;
 
@@ -2456,9 +2456,14 @@
             clearTimeout(ttsTimeoutTimer);
             ttsTimeoutTimer = null;
           }
-          try {
-            ttsAudio.playbackRate = 1.25;
-          } catch (_) {}
+          // 等 iPad 串流穩定出聲後再微調語速（避免播放前設定 playbackRate 導致 iOS Safari 靜音卡死）
+          setTimeout(() => {
+            try {
+              if (ttsAudio && !ttsAudio.paused) {
+                ttsAudio.playbackRate = 1.15;
+              }
+            } catch (_) {}
+          }, 180);
         };
 
         // 若 3.5 秒內未能開始播放（例如離線），自動切換至內建語音備援
@@ -2473,8 +2478,6 @@
           ttsAudio.pause();
           ttsAudio.src = ttsUrl;
           ttsAudio.volume = 1.0;
-          ttsAudio.defaultPlaybackRate = 1.25;
-          ttsAudio.playbackRate = 1.25;
           ttsAudio.load();
           const playPromise = ttsAudio.play();
           if (playPromise && typeof playPromise.catch === 'function') {
