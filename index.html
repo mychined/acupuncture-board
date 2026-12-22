@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>沐寬中醫針灸床動態看板</title>
   <!-- PWA APP 設定 -->
@@ -15,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=jbGHUT32A1HV3yiLwzL_PoENk_N3BeBqxWV-zVXtMSuQwyOfSVoKPtGFToytybdHh4rV3P7dHbw5J4ULUFqktrj_4wT3gQTZfrcxAuHsPUEiUl4pHIFDqUmsrqo1oSd7xSLhb59Pl8Co123GZOGqcpbR6tLP8RAJif98NIjrkscybjG-Vtti-dpdoP2xO1nWZTCZcJ6YfWgC4B6c6OVBQsUBGJ8ayT7_nWB5U6N95sBLQOxl0udRW2K1Q8po9JQzcPsAG9K5NAE16PRTziaKdwEMzbGqaMCC0D7Yx7MLv_rzOxOqlApTGNFo9kP0CSqf" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=X0WLnpT3Ps3vJ0wBRi2ojNg_sGezwF-gpP3btpXZ8vE2lOlkathgUfvFqXhleVLu-1CHowdWx7J8m3VBKIlXKMA6GpmbI08ReXa0Z8hRyhffHz-spjsYgi9uApQKtb8zT61LsSlyLhYNWNCCOd1S6jh6tbwecB4Bm1l7_ZgHoyZYOYhoTvyTbGRP_rbXDwNbwEzF42n5r-JL0TxLS-KJJ3CTrLQi5tT1UkWAZn9BRSNWTEb-wDIv57lAdCsoM_STvZsHhWOGw9QaKzezukN92t65jjgjdpiWWNiVjTz-n-rVmSkTyCxaKlUMU90936mX" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2385,9 +2386,10 @@
           synth.speak(utter);
         };
 
-        if (synth.speaking || synth.pending) {
+        // 避免 iPadOS Safari 在未播報時呼叫 cancel() 導致語音被靜音吃掉
+        if (synth.speaking) {
           synth.cancel();
-          setTimeout(() => speakOnce(1), 100);
+          setTimeout(() => speakOnce(1), 180);
         } else {
           speakOnce(1);
         }
@@ -2440,7 +2442,7 @@
         };
 
         let round = 1;
-        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=tw-ob&q=${encodeURIComponent(text)}`;
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=gtx&q=${encodeURIComponent(text)}`;
 
         ttsAudio.onended = () => {
           if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
@@ -4383,7 +4385,10 @@
       document.getElementById('btn-modal-test-voice')?.addEventListener('click', () => {
         unlockAudioEngine();
         speakText('音效測試正常，床2留針時間到了', true);
-        showToast('已播放柔和鈴聲與兩次語音', 'success');
+        const voiceCount = ('speechSynthesis' in window && window.speechSynthesis.getVoices)
+          ? window.speechSynthesis.getVoices().filter((v) => /zh/i.test(v.lang)).length
+          : 0;
+        showToast(`已觸發試聽（系統中文語音數：${voiceCount}）`, 'success');
       });
 
       const modalBeds = document.getElementById('modal-beds');
