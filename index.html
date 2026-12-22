@@ -5,17 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>沐寬中醫針灸床動態看板</title>
   <!-- PWA APP 設定 -->
-  <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0e4a5e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="沐寬看板" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=SCRkB8d7HKYA2e72MUG4IMZVVfYFdPUKg8fEEiPtzkFibIjiIwxxspqmKbRv12yNUiPjDeQU5zllGDm5omsBrjpgV-1veixmdiNxb1ZEeBubNJb3TbjbMdvmYm7VzvWmtkE9iKKaIQ5-wDmODbcGTfboECrPv6Ze--_NohfSet7L_2JU5c2vF4ms-M36h8kOS0pktB77yQP8lSIRCFJiBJxmUoQQ_xMIf92UVj2BWshR3V1Ow6NSCgyZ6ZoPyom7UcK8rhUVV_5YMGYPBMJ9M-cHzY9Bul7RRDmxRn-2IjgJeBCitBso0729C8WTDuAx" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=SlZnHpuUAVEmtSlj-J8OFDrbIYC56O3QTmeRf5u7ne4QxLBmcZ7vk5hs0iP2i7Qm4rKPcuMJ_mSbRO8MGpuYSZiH3u69fzeNPpDyqTa6d8_vbYDG6m8k6sxfZgVanIjG1eAG2Ig-1SK6CYDVBjTODnRGbBSHZbaRYcafRR6AWLwP3CH2qKBmpQx_5ReJMjemVa7yEmwlI8G-pOQ60NSxIM6Gn3_nt21z_HKrePxCT-h-Vb0DbCAoGFotHLrZBEgrFOYdZb8Nhwn8fsPC-hjlGZ13FBxddsouEWL7GjK22gr3AHqkCh6rXnqeFCWW4oOK" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2965,6 +2963,8 @@
                   }
                   return;
                 }
+                // 略過所有底線開頭的系統資料（例如 _clock_sync_dev_*、_help_call），避免被當成床位卡片渲染
+                if (docSnap.id.startsWith('_')) return;
                 const data = docSnap.data();
                 incoming[docSnap.id] = {
                   ...createEmptyBed(docSnap.id, data.name || docSnap.id, data.order ?? 99),
@@ -4226,12 +4226,12 @@
     });
   </script>
   <script>
-    // 註冊 Service Worker，啟用 PWA APP 模式
+    // 清除先前殘留的 Service Worker 與舊快取（因目前僅保留單一 index.html）
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('SW 註冊略過:', err);
-        });
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => reg.unregister());
+        }).catch(() => {});
       });
     }
 
