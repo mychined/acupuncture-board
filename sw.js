@@ -1,4 +1,4 @@
-const CACHE_NAME = 'morewell-board-v2';
+const CACHE_NAME = 'morewell-board-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
