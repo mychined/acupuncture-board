@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=zTYunPHRKHNuAbF2hOQOklt1-a5B6-YDj2yVI8TizriAbh-NsYnF-EpkS7Ykqcs-D3vgAtLxO4zZbKblIsWc0WW3Vag3VQOwYHLePb9lXyaBNdTU1Jpkf5xqUAJhTVV5COkb9i_hQWOFvOJ2AJWoRtSOSoEVNHdUqzv7wejyIeS9vp1aW52Hvu0PxYxn1-9YZmQ5w29bi1sYtS6h_ezLWmh3OAe6RMJxmiUDgrw0Nu_2kNirAbhmAetShiQQhf5GKq2xlZlJzBGXJ0Zcbfw-QPg_jHDNbEP6zXy5BkAL-XFx-wS3hA5xMD3suA9NbVSZ" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=-oR-LSchCDbIUniHKDXQ6d9SqqC_tg1R7fS7p8Z9n70cpMFeuw2T0eECiBdP3xjbYzlo-b0g2PDdRrOf7yTrH2dZiGKPt5ehA8LmnRBlB_-UYCr6Vp-ChghN1OiWOBawuv-SR97ehoVI91B-OTQcN1SWhePVbLLKq0plisLP7WSvIxr6FlWJusRr60P0j8J8cGIZo1tPzyUQLhvt7f8ubglvp-eN9eqKinRkAUMfziEi4o3yfy36yWsNarpjHoNy9gu7VYpkGGegklzFwv5YctHu7I-2i4hNJFCCsF-71eIBeyhCeOzKghiaEsMvYliS" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2344,7 +2344,7 @@
           if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'zh-TW';
-          utter.rate = 1.15;
+          utter.rate = 1.25;
           utter.pitch = 1.0;
           utter.volume = 1.0;
           window._activeUtterance = utter;
@@ -2451,19 +2451,24 @@
           doFallback();
         };
 
+        const applyFastRate = () => {
+          try {
+            if (ttsAudio && !ttsAudio.paused) {
+              ttsAudio.preservesPitch = true;
+              ttsAudio.webkitPreservesPitch = true;
+              ttsAudio.playbackRate = 1.3;
+            }
+          } catch (_) {}
+        };
+
         ttsAudio.onplaying = () => {
           if (ttsTimeoutTimer) {
             clearTimeout(ttsTimeoutTimer);
             ttsTimeoutTimer = null;
           }
-          // 等 iPad 串流穩定出聲後再微調語速（避免播放前設定 playbackRate 導致 iOS Safari 靜音卡死）
-          setTimeout(() => {
-            try {
-              if (ttsAudio && !ttsAudio.paused) {
-                ttsAudio.playbackRate = 3.0;
-              }
-            } catch (_) {}
-          }, 180);
+          applyFastRate();
+          setTimeout(applyFastRate, 150);
+          setTimeout(applyFastRate, 400);
         };
 
         // 若 3.5 秒內未能開始播放（例如離線），自動切換至內建語音備援
@@ -2480,8 +2485,10 @@
           ttsAudio.volume = 1.0;
           ttsAudio.load();
           const playPromise = ttsAudio.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch(() => {
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              applyFastRate();
+            }).catch(() => {
               doFallback();
             });
           }
