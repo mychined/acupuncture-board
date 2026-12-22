@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=X0WLnpT3Ps3vJ0wBRi2ojNg_sGezwF-gpP3btpXZ8vE2lOlkathgUfvFqXhleVLu-1CHowdWx7J8m3VBKIlXKMA6GpmbI08ReXa0Z8hRyhffHz-spjsYgi9uApQKtb8zT61LsSlyLhYNWNCCOd1S6jh6tbwecB4Bm1l7_ZgHoyZYOYhoTvyTbGRP_rbXDwNbwEzF42n5r-JL0TxLS-KJJ3CTrLQi5tT1UkWAZn9BRSNWTEb-wDIv57lAdCsoM_STvZsHhWOGw9QaKzezukN92t65jjgjdpiWWNiVjTz-n-rVmSkTyCxaKlUMU90936mX" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=cDCQCLdT19_opfL8MC_dvNolaqBePkyBEtCyLaPaeAshS2GccrWIw2VZzmlNTMf4T2It_j3GnWTmaYuvtiWUXr3Yugj4yPeb2U2GSpkYJ2FjyfHF1MUh5GsyckF6T0JVkrECcTT05rChN_9wzxR0zF9wX7TdzNJGovf6YZoFBttAYzCMLsJsejB724r3Rzd1RSdsY8-W9NBmpSvobHJAOREQ1rsBXG5zZKsLH9zbJqTxaSg1s0hA4yEWddVo5t7ErlTIFqZww_VZR-XY50AzQJTz6cOebpwxlvKt3DvNuKl7h1NGvcxxd4XN9pAkwLl3" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2344,7 +2344,7 @@
           if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = 'zh-TW';
-          utter.rate = 0.96;
+          utter.rate = 1.15;
           utter.pitch = 1.0;
           utter.volume = 1.0;
           window._activeUtterance = utter;
@@ -2441,24 +2441,11 @@
           fallbackWebSpeech(text, currentSession, force);
         };
 
-        let round = 1;
-        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=gtx&q=${encodeURIComponent(text)}`;
+        // 直接將兩次播報合併於同一段語音（以句號停頓），確保 iPad 100% 念滿兩次不中斷
+        const repeatedText = `${text}。 ${text}`;
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-TW&client=gtx&q=${encodeURIComponent(repeatedText)}`;
 
-        ttsAudio.onended = () => {
-          if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
-          if (round === 1) {
-            round = 2;
-            pendingSpeechTimer = setTimeout(() => {
-              pendingSpeechTimer = null;
-              if (currentSession !== speechSessionId || (!state.voiceEnabled && !force)) return;
-              try {
-                ttsAudio.currentTime = 0;
-                const p2 = ttsAudio.play();
-                if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
-              } catch (_) {}
-            }, 380);
-          }
-        };
+        ttsAudio.onended = null;
 
         ttsAudio.onerror = () => {
           doFallback();
@@ -2469,6 +2456,9 @@
             clearTimeout(ttsTimeoutTimer);
             ttsTimeoutTimer = null;
           }
+          try {
+            ttsAudio.playbackRate = 1.25;
+          } catch (_) {}
         };
 
         // 若 3.5 秒內未能開始播放（例如離線），自動切換至內建語音備援
@@ -2483,6 +2473,8 @@
           ttsAudio.pause();
           ttsAudio.src = ttsUrl;
           ttsAudio.volume = 1.0;
+          ttsAudio.defaultPlaybackRate = 1.25;
+          ttsAudio.playbackRate = 1.25;
           ttsAudio.load();
           const playPromise = ttsAudio.play();
           if (playPromise && typeof playPromise.catch === 'function') {
