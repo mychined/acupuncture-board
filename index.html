@@ -4,18 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>沐寬中醫針灸床動態看板</title>
-  <!-- PWA APP 設定 -->
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0e4a5e" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="沐寬看板" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=hTi6doijR93QqfTsxDkzBcanil3UGDhC0ig-jlvzftyfbG2JkTDPNitmiuBQb9auZLLeDlr7ZMQoF2yK4q1iGYANzIZlRLbtgv4b6l-Qre3SVxQ29wA8_TbMVzr0qaYo-5bxekBBY6olAuB3CapOPsp37rpuqZ1yqb1YAliIgzAyrtiAFZsNnHg4hF4UjOe-Lhoh-dhAJvBbWZxJZRci4jnkh5Q9DZ2NRePjRPRIfwyMgvKdnkUbCEeZJ90FV4cOr1c80Eayo815RW9k4WJrzpNRk1DJeBVoc4OrkYI3ErFJWLXRuzh2n4rmd5iOsg6S" charset="UTF-8"></script><style>
+  <style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -1803,41 +1795,25 @@
 
     let audioCtx = null;
     let audioUnlocked = false;
-    let speechUnlocked = false;
 
     function unlockAudioEngine() {
-      // 1. 解鎖 Web Audio（叮咚警示音）
-      if (!audioUnlocked) {
-        audioUnlocked = true;
-        try {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            if (!audioCtx) audioCtx = new AudioContextClass();
-            if (audioCtx.state === 'suspended') {
-              audioCtx.resume().catch(() => {});
-            }
-            const buffer = audioCtx.createBuffer(1, 1, 22050);
-            const src = audioCtx.createBufferSource();
-            src.buffer = buffer;
-            src.connect(audioCtx.destination);
-            src.start(0);
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
           }
-        } catch (_) {}
-      }
-
-      // 2. 解鎖 iPad Safari 語音合成引擎（關鍵修正）
-      if (!speechUnlocked && 'speechSynthesis' in window) {
-        speechUnlocked = true;
-        try {
-          const synth = window.speechSynthesis;
-          if (synth.getVoices) synth.getVoices();
-          const silentUtter = new SpeechSynthesisUtterance(' ');
-          silentUtter.lang = 'zh-TW';
-          silentUtter.volume = 0;
-          silentUtter.rate = 10;
-          synth.speak(silentUtter);
-        } catch (_) {}
-      }
+          // 播放極短無聲脈衝解鎖 iOS Safari Web Audio
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buffer;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        }
+      } catch (_) {}
     }
 
     // 雙響清脆提示鈴聲（叮咚、叮咚）
@@ -1875,14 +1851,13 @@
       }
     }
 
-    // 響鈴並連續播報兩次中文語音（含 iPad Safari 喚醒與台灣中文語音指定）
+    // 響鈴並連續播報兩次中文語音（單一語音物件內建停頓重複兩次，完全相容舊版 iPad Safari 同步手勢要求）
     function speakText(text) {
       if (!state.voiceEnabled) return;
       playChime();
       try {
         if ('speechSynthesis' in window) {
           const synth = window.speechSynthesis;
-          if (synth.paused) synth.resume();
           if (synth.speaking || synth.pending) {
             synth.cancel();
           }
@@ -1892,15 +1867,6 @@
           utter.rate = 0.98;
           utter.pitch = 1.0;
           utter.volume = 1.0;
-
-          // 明確指定台灣中文語音，避免 iPad 預設抓不到聲音
-          if (synth.getVoices) {
-            const voices = synth.getVoices();
-            const zhVoice = voices.find((v) => /zh[-_]TW/i.test(v.lang))
-              || voices.find((v) => /zh/i.test(v.lang));
-            if (zhVoice) utter.voice = zhVoice;
-          }
-
           // 暫存於全域避免舊版 iOS Safari 垃圾回收導致念到一半中斷
           window._activeUtterance = utter;
           utter.onend = () => {
@@ -1909,11 +1875,7 @@
           utter.onerror = () => {
             if (window._activeUtterance === utter) window._activeUtterance = null;
           };
-
-          // 略等 60ms 避免剛 cancel() 完就被 iPadOS 一起清掉
-          setTimeout(() => {
-            synth.speak(utter);
-          }, 60);
+          synth.speak(utter);
         }
       } catch (e) {
         console.warn('語音播報受限:', e);
@@ -3563,35 +3525,6 @@
       tickTimers();
       setInterval(tickTimers, 1000);
     });
-  </script>
-  <script>
-    // 註冊 Service Worker，啟用 PWA APP 模式
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('SW 註冊略過:', err);
-        });
-      });
-    }
-
-    // 自動啟用螢幕常亮（Wake Lock），避免診所看板執行中自動休眠
-    let wakeLock = null;
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-        }
-      } catch (err) {
-        console.warn('螢幕常亮未啟用:', err);
-      }
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') requestWakeLock();
-    });
-    document.addEventListener('click', () => {
-      if (!wakeLock) requestWakeLock();
-    }, { once: true });
-    requestWakeLock();
   </script>
 </body>
 </html>
