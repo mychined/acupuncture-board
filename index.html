@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=l9TuZcXDvOJFyDTT0Ul9mY8sxjAyJhIcdnyBIv-d0f53LBscjlMgq0ON75Eg1RjgJfJ7dA5HaIcEIUfWh2Qr1Ar_967y0ifIspp0NZ2pP-J8RGOYKSCZqwtXrwwBjV_beLfJNKS_Q6-292MeDGTzZzzCqvHjZHhvbOSE2oLttTAY9sReQW-7YUbHeOF0Aqm9HYsR5A3vhFSTPYZEy0PbXE7NOb3x9oIopG9-1d9t0PTuYJ2iTS1VDO4FolFMIS7PBMcYEDsINx5QCNYENbQDt9alSXObQmxLhWKHWKVQ0DZtfmRdTS-mXPsuZQ0iXB-bdScGi2j_xyDhDDRAYEOomg" charset="UTF-8"></script><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=jEiXlQ_2rJjfbjt3aHfdqb5nf7XLQy3s-xdCiDWq_bJnXox1aCVPgFJYFM_qSzj6hYpR3N5rTd4Zll85KRDoOsQFZpvVqmyRgjtjrWr7scfJmQoNGuODTiKU6cJIboQI-iC40M6gqdMN8r196ur8TrmE1jDUsIEt9HHbW3-iDGKqA2X3uBOuXczqWqlbETdNZwgsP2iWCqb8OgWqdNg2MOac0Qkv6VBsvwC_hmlWU248yJ5tLJ21Ahn4jIAdklCxz8xtHkPm0UfRhVLocJ4TCDy06Cf4M_hjAEmMCPHfL9DQAlIzFH6jrfYxIH-LqWtF" charset="UTF-8"></script><style>
     /* ==================== 基礎重置（100% 相容舊版 iPad Safari、電子書、手機與桌電） ==================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -2614,7 +2614,51 @@
       applyFontScale(1, false);
     }
 
-    // ==================== 裝置位置管理（護理站／藥局／櫃台／診間） ====================
+    // ==================== 裝置位置管理（護理站／藥局／櫃台／診間，三重持久化記憶） ====================
+    const VALID_LOCATIONS = ['護理站', '藥局', '櫃台', '診間'];
+
+    function setLocationCookie(loc) {
+      try {
+        const maxAge = 60 * 60 * 24 * 365 * 5; // 記憶 5 年
+        document.cookie = `${LOCATION_STORAGE_KEY}=${encodeURIComponent(loc)}; max-age=${maxAge}; path=/; SameSite=Lax`;
+      } catch (_) {}
+    }
+
+    function getLocationCookie() {
+      try {
+        const prefix = `${LOCATION_STORAGE_KEY}=`;
+        const parts = document.cookie.split(';');
+        for (let i = 0; i < parts.length; i++) {
+          const item = parts[i].trim();
+          if (item.startsWith(prefix)) {
+            return decodeURIComponent(item.slice(prefix.length));
+          }
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getLocationFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qLoc = params.get('loc');
+        if (qLoc && VALID_LOCATIONS.includes(qLoc)) return qLoc;
+      } catch (_) {}
+      return null;
+    }
+
+    function syncLocationToUrl(loc) {
+      try {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          const url = new URL(window.location.href);
+          if (url.searchParams.get('loc') !== loc) {
+            url.searchParams.set('loc', loc);
+            window.history.replaceState(null, '', url.toString());
+          }
+        }
+      } catch (_) {}
+    }
+
     function updateLocationUI() {
       const sel = document.getElementById('select-device-location');
       if (sel && sel.value !== state.location) {
@@ -2628,25 +2672,37 @@
     }
 
     function applyDeviceLocation(loc, persist = true) {
-      const valid = ['護理站', '藥局', '櫃台', '診間'];
-      state.location = valid.includes(loc) ? loc : '護理站';
+      state.location = VALID_LOCATIONS.includes(loc) ? loc : '護理站';
       updateLocationUI();
       if (persist) {
         try {
           localStorage.setItem(LOCATION_STORAGE_KEY, state.location);
         } catch (_) {}
+        setLocationCookie(state.location);
+        syncLocationToUrl(state.location);
       }
     }
 
     function loadSavedDeviceLocation() {
-      try {
-        const saved = localStorage.getItem(LOCATION_STORAGE_KEY);
-        if (saved) {
-          applyDeviceLocation(saved, false);
-          return;
-        }
-      } catch (_) {}
-      applyDeviceLocation('護理站', false);
+      let resolved = null;
+      // 1. 優先讀取網址參數（?loc=診間），適合各台機器直接建立專屬書籤或桌面捷徑
+      const urlLoc = getLocationFromUrl();
+      if (urlLoc) {
+        resolved = urlLoc;
+      }
+      // 2. 其次讀取本機 localStorage
+      if (!resolved) {
+        try {
+          const saved = localStorage.getItem(LOCATION_STORAGE_KEY);
+          if (saved && VALID_LOCATIONS.includes(saved)) resolved = saved;
+        } catch (_) {}
+      }
+      // 3. 最後讀取長效 Cookie（避免 iPad Safari 清除本機暫存後遺失定位）
+      if (!resolved) {
+        const cookieLoc = getLocationCookie();
+        if (cookieLoc && VALID_LOCATIONS.includes(cookieLoc)) resolved = cookieLoc;
+      }
+      applyDeviceLocation(resolved || '護理站', true);
     }
 
     // 護理站排床時通知診間端播報「後場針灸已排床」
