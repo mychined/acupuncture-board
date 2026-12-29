@@ -1,0 +1,24 @@
+{
+  "name": "沐寬中醫針灸床動態看板",
+  "short_name": "沐寬看板",
+  "description": "沐寬中醫診所針灸床位、薰蒸、自訂倒數與日期提醒即時同步動態看板",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0e4a5e",
+  "theme_color": "#0e4a5e",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
